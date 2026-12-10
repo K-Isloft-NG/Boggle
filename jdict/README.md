@@ -342,6 +342,7 @@ Mesures des 16, 17 et 23 novembre et du 10 décembre 2026 sur le dump du 15 nove
 | Taille du fichier .index | 16 296 688 octets |
 | Temps de construction | Environ 4 minutes |
 | Recherche de CONGRES, lancement de la JVM compris | 109 à 128 ms |
+| Même recherche dans le fichier compressé | 120 à 140 ms (temps équivalent) |
 | Nombre de mots dans words.txt | 1 551 367 |
 | Taille du fichier .dict compressé (`compressed:`) | 258 259 041 octets, soit 21,2 % de moins |
 | Mots extraits du fichier compressé | identiques octet pour octet à ceux du fichier non compressé |
