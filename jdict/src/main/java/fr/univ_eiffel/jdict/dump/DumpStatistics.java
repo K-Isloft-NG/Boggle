@@ -51,6 +51,7 @@ public final class DumpStatistics {
         diagnostics.printf(Locale.ROOT, "Duree : %.3f s\n", seconds);
     }
 
+    /** Accumule les compteurs et la longueur maximale du texte des pages. */
     private static final class Statistics {
         private long pages;
         private long redirects;

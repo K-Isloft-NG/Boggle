@@ -45,6 +45,7 @@ public final class DictionaryBuilder {
         return new BuildReport(counts.pages, counts.entries);
     }
 
+    /** Compte les pages lues et les entrées écrites pendant la construction. */
     private static final class Counters {
         private long pages;
         private long entries;

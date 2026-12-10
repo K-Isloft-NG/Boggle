@@ -31,6 +31,7 @@ public final class IndexBuilder {
         return sorted;
     }
 
+    /** Associe la clé normalisée à la position de son entrée. */
     private record KeyedEntry(String key, IndexEntry entry) {
     }
 }
