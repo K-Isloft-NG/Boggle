@@ -40,4 +40,11 @@ final class JsonEntrySerializerTest {
         assertEquals("{\"description\":\"definition file\",\"created_on\":\"20261116T083000Z\",\"language\":\"fr\"}",
                 serializer.serializeHeader(header));
     }
+
+    @Test
+    void appendsCompressionToTheHeaderOnlyWhenRequested() {
+        DefinitionFileHeader header = new DefinitionFileHeader("definition file", "20261116T083000Z", "fr", "zlib");
+        assertEquals("{\"description\":\"definition file\",\"created_on\":\"20261116T083000Z\",\"language\":\"fr\","
+                + "\"compression\":\"zlib\"}", serializer.serializeHeader(header));
+    }
 }

@@ -5,14 +5,13 @@ import fr.univ_eiffel.jdict.format.JsonEntryFormatter;
 import fr.univ_eiffel.jdict.format.YamlEntryFormatter;
 import fr.univ_eiffel.jdict.search.DictionaryLookup;
 import fr.univ_eiffel.jdict.search.SearchQuery;
+import fr.univ_eiffel.jdict.store.DictionaryLocation;
 import fr.univ_eiffel.jdict.text.ConsoleMessages;
 
 import java.io.IOException;
 import java.io.OutputStream;
 import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.InvalidPathException;
-import java.nio.file.Path;
 import java.util.List;
 
 /** Recherche un mot et affiche ses définitions en JSON ou en YAML. */
@@ -42,9 +41,17 @@ public final class DictionarySearcher {
             return 2;
         }
 
+        DictionaryLocation location;
+        try {
+            location = DictionaryLocation.parse(args[0]);
+        } catch (IllegalArgumentException error) {
+            err.print("Chemin invalide\n");
+            return 2;
+        }
+
         try {
             List<String> results;
-            try (DictionaryLookup lookup = DictionaryLookup.open(Path.of(args[0]))) {
+            try (DictionaryLookup lookup = DictionaryLookup.open(location.base())) {
                 results = lookup.find(query);
             }
             if (results.isEmpty()) {
@@ -58,7 +65,7 @@ public final class DictionarySearcher {
             }
             out.flush();
             return 0;
-        } catch (IOException | InvalidPathException error) {
+        } catch (IOException error) {
             err.print("Erreur : " + ConsoleMessages.ascii(error.getMessage()) + "\n");
             return 1;
         }

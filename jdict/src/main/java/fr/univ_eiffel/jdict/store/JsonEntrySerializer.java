@@ -27,8 +27,12 @@ public final class JsonEntrySerializer implements EntrySerializer {
     /** Sérialise les métadonnées sur une ligne JSON. */
     @Override
     public String serializeHeader(DefinitionFileHeader header) {
-        return "{\"description\":" + quote(header.description()) + ",\"created_on\":" + quote(header.createdOn())
-                + ",\"language\":" + quote(header.language()) + "}";
+        String metadata = "{\"description\":" + quote(header.description()) + ",\"created_on\":" + quote(header.createdOn())
+                + ",\"language\":" + quote(header.language());
+        if (header.compressed()) {
+            metadata += ",\"compression\":" + quote(header.compression());
+        }
+        return metadata + "}";
     }
 
     private static String quote(String value) {

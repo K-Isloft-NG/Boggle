@@ -18,6 +18,7 @@ import java.util.List;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -39,6 +40,7 @@ final class DefinitionFileReaderTest {
         List<DictionaryEntry> entries = new ArrayList<>();
         try (DefinitionFileReader reader = new DefinitionFileReader(file)) {
             assertEquals(new DefinitionFileHeader("definition file", "20261117T090000Z", "fr"), reader.header());
+            assertFalse(reader.header().compressed());
             assertEquals(18, reader.forEachEntry(entries::add));
             assertThrows(IllegalStateException.class, () -> reader.forEachEntry(entries::add));
         }

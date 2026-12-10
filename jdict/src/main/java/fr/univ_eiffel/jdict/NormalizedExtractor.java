@@ -2,12 +2,12 @@ package fr.univ_eiffel.jdict;
 
 import fr.univ_eiffel.jdict.export.NormalizedWordExporter;
 import fr.univ_eiffel.jdict.store.DefinitionFileReader;
+import fr.univ_eiffel.jdict.store.DictionaryLocation;
 import fr.univ_eiffel.jdict.text.ConsoleMessages;
 
 import java.io.IOException;
 import java.io.OutputStream;
 import java.io.PrintStream;
-import java.nio.file.Path;
 import java.util.HashSet;
 import java.util.Set;
 
@@ -34,9 +34,15 @@ public final class NormalizedExtractor {
 
         Set<String> types = args.length == 2 ? parseTypes(args[1]) : Set.of();
         NormalizedWordExporter exporter = new NormalizedWordExporter(types);
-        Path file = Path.of(args[0] + ".dict");
+        DictionaryLocation location;
+        try {
+            location = DictionaryLocation.parse(args[0]);
+        } catch (IllegalArgumentException error) {
+            err.print("Chemin invalide\n");
+            return 2;
+        }
         long count;
-        try (DefinitionFileReader reader = new DefinitionFileReader(file)) {
+        try (DefinitionFileReader reader = new DefinitionFileReader(location.dictFile())) {
             long[] progress = {0};
             count = reader.forEachEntry(entry -> {
                 exporter.accept(entry);

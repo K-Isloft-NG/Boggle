@@ -2,6 +2,7 @@ package fr.univ_eiffel.jdict;
 
 import fr.univ_eiffel.jdict.export.SqlScriptWriter;
 import fr.univ_eiffel.jdict.store.DefinitionFileReader;
+import fr.univ_eiffel.jdict.store.DictionaryLocation;
 import fr.univ_eiffel.jdict.text.ConsoleMessages;
 
 import java.io.BufferedReader;
@@ -31,9 +32,17 @@ public final class SqlScriptMaker {
             return 2;
         }
 
+        DictionaryLocation location;
+        try {
+            location = DictionaryLocation.parse(args[0]);
+        } catch (IllegalArgumentException error) {
+            err.print("Chemin invalide\n");
+            return 2;
+        }
+
         long count;
         try {
-            String language = readLanguage(Path.of(args[0] + ".dict"));
+            String language = readLanguage(location.dictFile());
             count = countWords(Path.of(args[1]));
             if (count == 0) {
                 err.print("Erreur : le fichier de mots est vide.\n");

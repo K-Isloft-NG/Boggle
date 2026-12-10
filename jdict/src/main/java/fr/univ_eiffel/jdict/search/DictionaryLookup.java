@@ -1,9 +1,14 @@
 package fr.univ_eiffel.jdict.search;
 
+import fr.univ_eiffel.jdict.model.DefinitionFileHeader;
+import fr.univ_eiffel.jdict.model.DictionaryFormatException;
 import fr.univ_eiffel.jdict.store.BinaryIndexReader;
+import fr.univ_eiffel.jdict.store.Codecs;
+import fr.univ_eiffel.jdict.store.DefinitionHeaderReader;
+import fr.univ_eiffel.jdict.store.DictionaryLocation;
+import fr.univ_eiffel.jdict.store.EntryRange;
 import fr.univ_eiffel.jdict.store.IndexOrder;
 import fr.univ_eiffel.jdict.store.IndexReader;
-import fr.univ_eiffel.jdict.store.PlainCodec;
 import fr.univ_eiffel.jdict.store.RandomEntryReader;
 import fr.univ_eiffel.jdict.text.TextNormalizer;
 
@@ -25,11 +30,14 @@ public final class DictionaryLookup implements Closeable {
         this.entries = entries;
     }
 
-    /** Ouvre l'index et le fichier de définitions non compressé. */
+    /** Ouvre l'index et choisit le codec à partir de l'en-tête des définitions. */
     public static DictionaryLookup open(Path base) throws IOException {
-        IndexReader index = new BinaryIndexReader(Path.of(base + ".index"));
+        DictionaryLocation location = new DictionaryLocation(base, false);
+        IndexReader index = new BinaryIndexReader(location.indexFile());
         try {
-            return new DictionaryLookup(index, new RandomEntryReader(Path.of(base + ".dict"), new PlainCodec()));
+            Path file = location.dictFile();
+            DefinitionFileHeader header = DefinitionHeaderReader.read(file);
+            return new DictionaryLookup(index, new RandomEntryReader(file, Codecs.forName(header.compression())));
         } catch (IOException | RuntimeException error) {
             try {
                 index.close();
@@ -60,7 +68,12 @@ public final class DictionaryLookup implements Closeable {
         }
         List<String> results = new ArrayList<>(positions.size());
         for (int position : positions) {
-            results.add(entries.read(index.range(position)));
+            EntryRange range = index.range(position);
+            try {
+                results.add(entries.read(range));
+            } catch (IllegalStateException error) {
+                throw invalidCompressedEntry(range, error);
+            }
         }
         return results;
     }
@@ -84,7 +97,16 @@ public final class DictionaryLookup implements Closeable {
     }
 
     private String titleAt(int position) throws IOException {
-        return entries.readTitle(index.range(position));
+        EntryRange range = index.range(position);
+        try {
+            return entries.readTitle(range);
+        } catch (IllegalStateException error) {
+            throw invalidCompressedEntry(range, error);
+        }
+    }
+
+    private static DictionaryFormatException invalidCompressedEntry(EntryRange range, IllegalStateException error) {
+        return new DictionaryFormatException("Entree zlib invalide a l'octet " + range.start() + ".", error);
     }
 
     /** Ferme le lecteur de définitions et le lecteur d'index. */

@@ -3,12 +3,12 @@ package fr.univ_eiffel.jdict;
 import fr.univ_eiffel.jdict.export.CharTableBuilder;
 import fr.univ_eiffel.jdict.export.CharWeight;
 import fr.univ_eiffel.jdict.store.DefinitionFileReader;
+import fr.univ_eiffel.jdict.store.DictionaryLocation;
 import fr.univ_eiffel.jdict.text.ConsoleMessages;
 
 import java.io.IOException;
 import java.io.OutputStream;
 import java.io.PrintStream;
-import java.nio.file.Path;
 import java.util.List;
 
 /** Exporte la table des lettres pondérées pour le moteur Boggle. */
@@ -30,11 +30,17 @@ public final class CharTableMaker {
             return 2;
         }
 
-        Path file = Path.of(args[0] + ".dict");
+        DictionaryLocation location;
+        try {
+            location = DictionaryLocation.parse(args[0]);
+        } catch (IllegalArgumentException error) {
+            err.print("Chemin invalide\n");
+            return 2;
+        }
         CharTableBuilder builder = new CharTableBuilder();
         long count;
         List<CharWeight> weights;
-        try (DefinitionFileReader reader = new DefinitionFileReader(file)) {
+        try (DefinitionFileReader reader = new DefinitionFileReader(location.dictFile())) {
             count = reader.forEachEntry(builder::accept);
             weights = builder.build();
             CharTableBuilder.write(weights, out);

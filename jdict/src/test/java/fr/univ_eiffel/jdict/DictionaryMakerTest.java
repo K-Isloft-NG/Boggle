@@ -20,6 +20,7 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 final class DictionaryMakerTest {
@@ -36,6 +37,7 @@ final class DictionaryMakerTest {
         JSONObject header = new JSONObject(lines.get(0));
         assertEquals("fr", header.getString("language"));
         assertEquals("20261116T083000Z", header.getString("created_on"));
+        assertFalse(header.has("compression"));
         assertEquals("Termine : 11 pages lues, 7 entrees ecrites\nIndex ecrit : 7 entrees\n",
                 diagnostics.toString(StandardCharsets.US_ASCII));
         assertEquals(64, Files.size(directory.resolve("definitions.index")));
