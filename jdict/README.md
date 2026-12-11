@@ -145,6 +145,51 @@ definitions:
 
 Codes de sortie : `0` si la recherche a trouvé un résultat, `1` en cas d'erreur de fichier, `2` pour un mauvais nombre d'arguments, une requête vide ou un chemin invalide, `3` si aucun résultat ne correspond.
 
+### InteractiveUI
+
+Effectue plusieurs recherches dans la même session, avec une seule JVM et un dictionnaire ouvert une seule fois.
+
+~~~text
+Usage : InteractiveUI <chemin sans extension>
+~~~
+
+Sous Linux :
+
+~~~sh
+java -cp target/jdict.jar fr.univ_eiffel.jdict.InteractiveUI definitions
+~~~
+
+Sous Windows, dans cmd, activer l'UTF-8 pour saisir les accents :
+
+~~~cmd
+chcp 65001
+java -cp target\jdict.jar fr.univ_eiffel.jdict.InteractiveUI definitions
+~~~
+
+Le chemin accepte aussi le préfixe `compressed:`. L'en-tête détermine le format du dictionnaire.
+
+~~~text
+Commandes :
+  mot          definitions du mot exact (JSON)
+  MOT          toutes les formes de ce mot normalise (JSON)
+  yaml:mot     meme recherche, resultat en YAML
+  :help        affiche cette aide
+  :quit        quitte (ou fin de l'entree)
+~~~
+
+Pour rejouer une session avec un fichier UTF-8, lancer `java -cp target/jdict.jar fr.univ_eiffel.jdict.InteractiveUI definitions < requetes.txt` depuis un shell Linux ou cmd. Sur le mini-dump, la session de test envoie `congres`, `CONGRES`, `yaml:plage`, `zebre`, `:aide`, `:help` puis `:quit`.
+
+Premier résultat de cette session sur la sortie standard :
+
+~~~json
+{"title":"congres","definitions":{"nom":["''Pluriel de'' [[congre#fr|congre]]."]}}
+~~~
+
+Les résultats et l'aide vont sur la sortie standard. L'accueil, l'invite et les diagnostics vont sur la sortie d'erreur. Un mot absent ou une erreur pendant une recherche n'interrompt pas la session.
+
+Codes de sortie : `0` après `:quit` ou la fin de l'entrée, `1` en cas d'erreur d'ouverture ou d'entrée-sortie qui interrompt la session, `2` si le nombre d'arguments ou le chemin est invalide.
+
+
 ### NormalizedExtractor
 
 Produit la liste des mots acceptés par le moteur de jeu.
@@ -380,7 +425,7 @@ Les classes qui lancent les commandes se trouvent à la racine du paquet `fr.uni
 
 ## Tests
 
-La suite contient 144 tests. La commande `mvn test` couvre notamment :
+La suite contient 154 tests. La commande `mvn test` couvre notamment :
 
 - la lecture du dump et l'extraction des définitions françaises ;
 - la normalisation, le filtrage des mots, les poids et le script SQL ;
