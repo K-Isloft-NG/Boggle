@@ -384,7 +384,7 @@ ON CONFLICT (code_langue, version) DO NOTHING;
 
 ## Mesures sur le dump réel
 
-Mesures des 16, 17 et 23 novembre et du 10 décembre 2026 sur le dump du 15 novembre 2026.
+Mesures des 16, 17 et 23 novembre et des 10 et 11 décembre 2026, sur le dump français du 15 novembre 2026 et sur le dernier dump anglais disponible en décembre 2026.
 
 | Mesure | Valeur |
 |---|---:|
@@ -398,7 +398,10 @@ Mesures des 16, 17 et 23 novembre et du 10 décembre 2026 sur le dump du 15 nove
 | Nombre de mots dans words.txt | 1 551 367 |
 | Taille du fichier .dict compressé (`compressed:`) | 258 259 041 octets, soit 21,2 % de moins |
 | Mots extraits du fichier compressé | identiques octet pour octet à ceux du fichier non compressé |
-| Dictionnaire anglais | à mesurer |
+| Dictionnaire anglais : pages lues | 10 530 915 |
+| Dictionnaire anglais : entrées | 1 406 713 |
+| Dictionnaire anglais : taille du fichier .dict | 185 631 117 octets |
+| Dictionnaire anglais : taille du fichier .index | 11 253 712 octets |
 
 ## Architecture
 
