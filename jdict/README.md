@@ -1,6 +1,6 @@
 # JDict
 
-JDict construit un dictionnaire hors ligne à partir d'un dump du Wiktionnaire français, permet de chercher des définitions par index et produit les fichiers utilisés par le jeu Boggle.
+JDict construit un dictionnaire hors ligne à partir d'un dump du Wiktionnaire français ou anglais, permet de chercher des définitions par index et produit les fichiers utilisés par le jeu Boggle.
 
 ## Prérequis
 
@@ -33,6 +33,8 @@ mvn test
 
 Le dump n'est pas fourni avec le code. Les définitions du Wiktionnaire sont distribuées sous licence CC BY-SA.
 
+Pour le Wiktionnaire anglais, ouvrir la [page des dumps anglais](https://dumps.wikimedia.org/enwiktionary/latest/) et récupérer `enwiktionary-latest-pages-articles.xml.bz2`. Les définitions sont distribuées sous licence CC BY-SA.
+
 ## Programmes
 
 Les commandes partent du dossier `jdict`. Les noms `definitions` et `definitions_z` désignent des chemins de base, sans `.dict` ni `.index`. Pour afficher les accents sous Windows, exécuter `chcp 65001` dans `cmd`.
@@ -47,11 +49,14 @@ Construit le fichier de définitions et son index à partir du dump bzip2 reçu 
 Usage : DictionaryMaker <langue> <chemin sans extension>
 ~~~
 
+La langue est `fr` pour le Wiktionnaire français et `en` pour le Wiktionnaire anglais.
+
 **Linux**
 
 ~~~sh
 java -Xmx2g -cp target/jdict.jar fr.univ_eiffel.DictionaryMaker fr definitions < frwiktionary-latest-pages-articles.xml.bz2
 java -Xmx2g -cp target/jdict.jar fr.univ_eiffel.DictionaryMaker fr compressed:definitions_z < frwiktionary-latest-pages-articles.xml.bz2
+java -Xmx2g -cp target/jdict.jar fr.univ_eiffel.DictionaryMaker en definitions_en < enwiktionary-latest-pages-articles.xml.bz2
 ~~~
 
 **Windows, dans cmd**
@@ -59,6 +64,7 @@ java -Xmx2g -cp target/jdict.jar fr.univ_eiffel.DictionaryMaker fr compressed:de
 ~~~cmd
 java -Xmx2g -cp target\jdict.jar fr.univ_eiffel.DictionaryMaker fr definitions < frwiktionary-latest-pages-articles.xml.bz2
 java -Xmx2g -cp target\jdict.jar fr.univ_eiffel.DictionaryMaker fr compressed:definitions_z < frwiktionary-latest-pages-articles.xml.bz2
+java -Xmx2g -cp target\jdict.jar fr.univ_eiffel.DictionaryMaker en definitions_en < enwiktionary-latest-pages-articles.xml.bz2
 ~~~
 
 Dans PowerShell, passer la commande à `cmd` pour rediriger le fichier binaire sans conversion :
@@ -72,6 +78,7 @@ cmd /c "java -Xmx2g -cp target\jdict.jar fr.univ_eiffel.DictionaryMaker fr defin
 - Sans préfixe, la commande écrit `definitions.dict` et `definitions.index`.
 - Avec `compressed:definitions_z`, elle écrit `definitions_z.dict` avec zlib et `definitions_z.index`. Le préfixe ne figure pas dans les noms des fichiers.
 - À la lecture, les commandes acceptent et retirent ce préfixe. L'en-tête du `.dict` indique le codec à employer. Pour lire tout le fichier compressé, il faut son `.index`.
+- Les types anglais proviennent d'une liste fermée de titres reconnus et sont stockés en minuscules, par exemple `noun` et `proper noun`.
 
 La sortie standard reste vide. La sortie d'erreur affiche `Pages lues : N` pendant la construction, puis le nombre de pages, d'entrées écrites et de positions indexées.
 
@@ -391,6 +398,7 @@ Mesures des 16, 17 et 23 novembre et du 10 décembre 2026 sur le dump du 15 nove
 | Nombre de mots dans words.txt | 1 551 367 |
 | Taille du fichier .dict compressé (`compressed:`) | 258 259 041 octets, soit 21,2 % de moins |
 | Mots extraits du fichier compressé | identiques octet pour octet à ceux du fichier non compressé |
+| Dictionnaire anglais | à mesurer |
 
 ## Architecture
 
@@ -410,7 +418,7 @@ Les classes qui lancent les commandes se trouvent à la racine du paquet `fr.uni
 
 ### Points d'extension
 
-1. **Ajouter une langue.** Écrire une classe qui implémente `LanguageExtractor`, éventuellement en étendant `AbstractWiktionaryExtractor` pour réutiliser son parcours des sections. Ajouter une association entre le code de langue et l'extracteur dans la table `EXTRACTORS` de `LanguageExtractors`.
+1. **Ajouter une langue.** Suivre `EnglishExtractor` en étendant `AbstractWiktionaryExtractor` et en définissant les méthodes qui reconnaissent le titre de langue et les types de mots. Ajouter une association entre le code et l'extracteur dans la table `EXTRACTORS` de `LanguageExtractors`.
 2. **Ajouter une compression.** Écrire un `EntryCodec` qui convertit une entrée dans les deux sens. Ajouter la branche correspondante dans `Codecs.forName`. Pour produire ce format, faire passer le même nom au codec et à l'en-tête lors de la construction.
 3. **Ajouter un format de fichier ou de sortie.** Pour un index, implémenter `IndexWriter` et `IndexReader` puis les sélectionner dans `DictionaryMaker` et `DictionaryLookup.open`. Pour une sérialisation des définitions, implémenter `EntrySerializer`, la sélectionner dans le constructeur de dictionnaire et adapter les lecteurs au format correspondant. Pour un affichage, implémenter `EntryFormatter` et ajouter le choix dans `DictionarySearcher`.
 
@@ -425,7 +433,7 @@ Les classes qui lancent les commandes se trouvent à la racine du paquet `fr.uni
 
 ## Tests
 
-La suite contient 154 tests. La commande `mvn test` couvre notamment :
+La suite contient 163 tests. La commande `mvn test` couvre notamment :
 
 - la lecture du dump et l'extraction des définitions françaises ;
 - la normalisation, le filtrage des mots, les poids et le script SQL ;
@@ -433,7 +441,7 @@ La suite contient 154 tests. La commande `mvn test` couvre notamment :
 - la compression, la validation des en-têtes et les fichiers tronqués ou corrompus ;
 - les sorties et les codes de retour des commandes sur de petits dictionnaires.
 
-Le dossier `src/test/resources` contient `mini-dump.xml`, `mini-dump-fr.xml` et `mini-definitions-fr.dict`.
+Le dossier `src/test/resources` contient `mini-dump.xml`, `mini-dump-fr.xml`, `mini-dump-en.xml` et `mini-definitions-fr.dict`.
 
 ## Limites connues
 

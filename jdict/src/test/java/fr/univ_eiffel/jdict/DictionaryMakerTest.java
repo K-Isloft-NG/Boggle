@@ -47,7 +47,7 @@ final class DictionaryMakerTest {
     void reportsInvalidArgumentsAndBzip2(@TempDir Path directory) {
         String base = directory.resolve("definitions").toString();
         assertError(2, "Usage : DictionaryMaker", new String[]{"fr"});
-        assertError(2, "Langue non prise en charge : xx (langues : fr)", new String[]{"xx", base});
+        assertError(2, "Langue non prise en charge : xx (langues : en, fr)", new String[]{"xx", base});
         assertError(1, "Erreur : ", new String[]{"fr", base});
     }
 
@@ -60,6 +60,33 @@ final class DictionaryMakerTest {
         assertEquals(0, run(new String[]{"fr", second}, compressed, new ByteArrayOutputStream()));
         assertArrayEquals(Files.readAllBytes(directory.resolve("premier.dict")),
                 Files.readAllBytes(directory.resolve("second.dict")));
+    }
+
+    @Test
+    void buildsAndSearchesEnglishDictionaries(@TempDir Path directory) throws IOException {
+        ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+        try (InputStream xml = DictionaryMakerTest.class.getClassLoader().getResourceAsStream("mini-dump-en.xml");
+                BZip2CompressorOutputStream compressed = new BZip2CompressorOutputStream(bytes)) {
+            xml.transferTo(compressed);
+        }
+        for (String prefix : List.of("", "compressed:")) {
+            String base = directory.resolve(prefix.isEmpty() ? "plain" : "compressed").toString();
+            ByteArrayOutputStream diagnostics = new ByteArrayOutputStream();
+            assertEquals(0, run(new String[]{"en", prefix + base}, bytes.toByteArray(), diagnostics));
+            assertEquals("Termine : 8 pages lues, 5 entrees ecrites\nIndex ecrit : 5 entrees\n",
+                    diagnostics.toString(StandardCharsets.US_ASCII));
+            assertEquals("en", fr.univ_eiffel.jdict.store.DefinitionHeaderReader.read(Path.of(base + ".dict")).language());
+            ByteArrayOutputStream result = new ByteArrayOutputStream();
+            try (PrintStream err = new PrintStream(new ByteArrayOutputStream(), true, StandardCharsets.UTF_8)) {
+                assertEquals(0, DictionarySearcher.run(new String[]{base, "free"}, result, err));
+                JSONObject entry = new JSONObject(result.toString(StandardCharsets.UTF_8));
+                assertEquals(java.util.Set.of("adjective", "adverb", "verb"),
+                        entry.getJSONObject("definitions").keySet());
+                result.reset();
+                assertEquals(0, NormalizedExtractor.run(new String[]{base}, result, err));
+                assertEquals("A\nFREE\nLONDON\nOK\nTHING\n", result.toString(StandardCharsets.US_ASCII));
+            }
+        }
     }
 
     private static void assertError(int code, String message, String[] args) {
