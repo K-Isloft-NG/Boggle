@@ -402,6 +402,7 @@ Mesures des 16, 17 et 23 novembre et des 10 et 11 décembre 2026, sur le dump fr
 | Dictionnaire anglais : entrées | 1 406 713 |
 | Dictionnaire anglais : taille du fichier .dict | 185 631 117 octets |
 | Dictionnaire anglais : taille du fichier .index | 11 253 712 octets |
+| Dictionnaire anglais : temps de construction | Environ 6 minutes |
 
 ## Architecture
 
