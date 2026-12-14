@@ -126,8 +126,8 @@ final class InteractiveUITest {
     @Test
     void reportsUsageAndOpeningErrors(@TempDir Path directory) throws IOException {
         String base = plainDictionary(directory);
-        assertError(run(""), 2, "Usage : InteractiveUI <chemin sans extension>");
-        assertError(run("", base, "autre"), 2, "Usage : InteractiveUI <chemin sans extension>");
+        assertError(run(""), 2, "Usage : InteractiveUI [--machine] <chemin sans extension>");
+        assertError(run("", base, "autre"), 2, "Usage : InteractiveUI [--machine] <chemin sans extension>");
         assertError(run("", "compressed:"), 2, "Chemin invalide");
 
         Files.delete(directory.resolve("definitions.index"));
@@ -150,6 +150,77 @@ final class InteractiveUITest {
         assertOutput(result, DictionaryLookupTest.jsonLine("plage") + "\n");
         assertEquals(WELCOME + "> Erreur : Entree zlib invalide a l'octet " + range.start() + ".\n> > Au revoir\n",
                 result.diagnostic());
+    }
+
+    @Test
+    void framesExactAndNormalizedResponses(@TempDir Path directory) throws IOException {
+        String base = plainDictionary(directory);
+        Result exact = run("congres\n:quit\n", "--machine", base);
+        assertEquals(0, exact.code());
+        assertOutput(exact, DictionaryLookupTest.jsonLine("congres") + "\n\n");
+        assertEquals("", exact.diagnostic());
+        Result normalized = run("CONGRES\n", "--machine", base);
+        assertEquals(0, normalized.code());
+        assertOutput(normalized, String.join("\n", DictionaryLookupTest.jsonLine("Congr\u00e8s"),
+                DictionaryLookupTest.jsonLine("congres"), DictionaryLookupTest.jsonLine("congr\u00e8s")) + "\n\n");
+        assertEquals("", normalized.diagnostic());
+    }
+
+    @Test
+    void framesMissingResultsAndKeepsServing(@TempDir Path directory) throws IOException {
+        Result result = run("zebre\nplage\n", "--machine", plainDictionary(directory));
+        assertEquals(0, result.code());
+        assertOutput(result, "\n" + DictionaryLookupTest.jsonLine("plage") + "\n\n");
+        assertEquals("Aucune entree trouvee\n", result.diagnostic());
+    }
+
+    @Test
+    void framesYamlWithoutChangingItsContents(@TempDir Path directory) throws IOException {
+        String base = plainDictionary(directory);
+        Result normal = run("yaml:plage\n", base);
+        Result machine = run("yaml:plage\n", "--machine", base);
+        byte[] expected = (new String(normal.output(), StandardCharsets.UTF_8) + "\n").getBytes(StandardCharsets.UTF_8);
+        assertEquals(0, machine.code());
+        assertArrayEquals(expected, machine.output());
+        assertEquals("", machine.diagnostic());
+    }
+
+    @Test
+    void framesHelpAndErrorsButIgnoresBlankInput(@TempDir Path directory) throws IOException {
+        String input = ":help\n:aide\nyaml:\n\n   \n:quit\n";
+        String base = plainDictionary(directory);
+        Result normal = run(input, base);
+        Result machine = run(input, "--machine", base);
+        assertEquals(0, machine.code());
+        assertOutput(machine, new String(normal.output(), StandardCharsets.UTF_8) + "\n\n\n");
+        assertEquals("Commande inconnue : :aide. Tapez :help.\nRequete vide\n", machine.diagnostic());
+    }
+
+    @Test
+    void reportsCorruptEntryAndFramesFollowingResult(@TempDir Path directory) throws IOException {
+        DictionaryLocation location = compressedDictionary(directory);
+        EntryRange range;
+        try (BinaryIndexReader index = new BinaryIndexReader(location.indexFile())) {
+            range = index.range(0);
+        }
+        byte[] bytes = Files.readAllBytes(location.dictFile());
+        bytes[range.start() + range.length() / 2] ^= 0x40;
+        Files.write(location.dictFile(), bytes);
+        Result result = run("aujourd'hui\nplage\n:quit\n", "--machine", location.base().toString());
+        assertEquals(0, result.code());
+        assertOutput(result, "\n" + DictionaryLookupTest.jsonLine("plage") + "\n\n");
+        assertTrue(result.diagnostic().startsWith("Erreur : "));
+    }
+
+    @Test
+    void rejectsUnsupportedMachineArguments(@TempDir Path directory) throws IOException {
+        String base = plainDictionary(directory);
+        String usage = "Usage : InteractiveUI [--machine] <chemin sans extension>";
+        assertError(run("", "--machine"), 2, usage);
+        assertError(run("", base, "--machine"), 2, usage);
+        assertError(run("", "--autre", base), 2, usage);
+        assertError(run("", "--machine", base, "autre"), 2, usage);
+        assertError(run("", "--machine", "compressed:"), 2, "Chemin invalide");
     }
 
     private static String plainDictionary(Path directory) throws IOException {

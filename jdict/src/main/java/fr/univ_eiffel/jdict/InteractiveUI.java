@@ -40,14 +40,16 @@ public final class InteractiveUI {
     }
 
     static int run(String[] args, InputStream in, OutputStream out, PrintStream err) {
-        if (args.length != 1) {
-            err.print("Usage : InteractiveUI <chemin sans extension>\n");
+        boolean machine = args.length == 2 && args[0].equals("--machine");
+        if ((!machine && args.length != 1) || (args.length == 1 && args[0].startsWith("--"))
+                || (machine && args[1].startsWith("--"))) {
+            err.print("Usage : InteractiveUI [--machine] <chemin sans extension>\n");
             return 2;
         }
 
         DictionaryLocation location;
         try {
-            location = DictionaryLocation.parse(args[0]);
+            location = DictionaryLocation.parse(args[machine ? 1 : 0]);
         } catch (IllegalArgumentException error) {
             err.print("Chemin invalide\n");
             return 2;
@@ -55,9 +57,13 @@ public final class InteractiveUI {
 
         try (DictionaryLookup lookup = DictionaryLookup.open(location.base())) {
             BufferedReader reader = new BufferedReader(new InputStreamReader(in, StandardCharsets.UTF_8));
-            err.print("Dictionnaire ouvert. Tapez un mot, :help pour l'aide, :quit pour quitter.\n");
-            session(lookup, reader, out, err);
-            err.print("Au revoir\n");
+            if (!machine) {
+                err.print("Dictionnaire ouvert. Tapez un mot, :help pour l'aide, :quit pour quitter.\n");
+            }
+            session(lookup, reader, out, err, machine);
+            if (!machine) {
+                err.print("Au revoir\n");
+            }
             return 0;
         } catch (IOException error) {
             printError(err, error);
@@ -65,11 +71,14 @@ public final class InteractiveUI {
         }
     }
 
-    private static void session(DictionaryLookup lookup, BufferedReader reader, OutputStream out, PrintStream err)
+    private static void session(DictionaryLookup lookup, BufferedReader reader, OutputStream out, PrintStream err,
+            boolean machine)
             throws IOException {
         while (true) {
-            err.print("> ");
-            err.flush();
+            if (!machine) {
+                err.print("> ");
+                err.flush();
+            }
             String line = reader.readLine();
             if (line == null) {
                 return;
@@ -88,6 +97,10 @@ public final class InteractiveUI {
                 err.print("Commande inconnue : " + ConsoleMessages.ascii(command) + ". Tapez :help.\n");
             } else {
                 search(lookup, command, out, err);
+            }
+            if (machine) {
+                out.write('\n');
+                out.flush();
             }
         }
     }

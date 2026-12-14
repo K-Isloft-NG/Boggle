@@ -157,7 +157,7 @@ Codes de sortie : `0` si la recherche a trouvé un résultat, `1` en cas d'erreu
 Effectue plusieurs recherches dans la même session, avec une seule JVM et un dictionnaire ouvert une seule fois.
 
 ~~~text
-Usage : InteractiveUI <chemin sans extension>
+Usage : InteractiveUI [--machine] <chemin sans extension>
 ~~~
 
 Sous Linux :
@@ -196,6 +196,33 @@ Les résultats et l'aide vont sur la sortie standard. L'accueil, l'invite et les
 
 Codes de sortie : `0` après `:quit` ou la fin de l'entrée, `1` en cas d'erreur d'ouverture ou d'entrée-sortie qui interrompt la session, `2` si le nombre d'arguments ou le chemin est invalide.
 
+#### Utilisation par un programme
+
+Avec `--machine` placé avant le chemin, la session n'affiche ni accueil, ni invite, ni message de fin. Après chaque requête non vide, le programme écrit une ligne vide sur la sortie standard et vide le tampon. Cette ligne marque la fin de la réponse.
+
+- Un mot exact trouvé produit une ligne JSON puis une ligne vide.
+- Une forme en majuscules produit une ligne JSON par graphie trouvée, puis une ligne vide.
+- Un mot introuvable produit seulement une ligne vide. Le diagnostic reste sur la sortie d'erreur.
+
+Les commandes `:help`, les erreurs de requête et les commandes inconnues reçoivent aussi une ligne vide de fin. Une ligne d'entrée vide ne produit aucune réponse. `:quit` termine la session sans marqueur supplémentaire.
+
+Par exemple, sur le mini-dump, les requêtes `congres`, `CONGRES` puis `zebre` produisent sur la sortie standard :
+
+~~~text
+{"title":"congres","definitions":{"nom":["''Pluriel de'' [[congre#fr|congre]]."]}}
+
+{"title":"Congrès","definitions":{"nom":["{{lexique|politique|fr}} Réunion des députés et sénateurs."]}}
+{"title":"congres","definitions":{"nom":["''Pluriel de'' [[congre#fr|congre]]."]}}
+{"title":"congrès","definitions":{"nom":["Assemblée de représentants.","Réunion de spécialistes."]}}
+
+
+~~~
+
+La dernière ligne vide est la réponse de `zebre`. La sortie d'erreur contient :
+
+~~~text
+Aucune entree trouvee
+~~~
 
 ### NormalizedExtractor
 
@@ -437,7 +464,7 @@ Les classes qui lancent les commandes se trouvent à la racine du paquet `fr.uni
 
 ## Tests
 
-La suite contient 163 tests. La commande `mvn test` couvre notamment :
+La suite contient 169 tests. La commande `mvn test` couvre notamment :
 
 - la lecture du dump et l'extraction des définitions françaises ;
 - la normalisation, le filtrage des mots, les poids et le script SQL ;
