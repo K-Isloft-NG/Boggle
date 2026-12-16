@@ -1,6 +1,5 @@
 #include <assert.h>
 #include <limits.h>
-#include <stdlib.h>
 #include <string.h>
 #include "codes.h"
 #include "lex.h"
@@ -86,44 +85,24 @@ int lire_cellule(FILE *f, const EnteteLex *h, int num, CelluleLex *c) {
     return liens_valides(c, num, h->nbCellules) ? 0 : ERREUR_CONTENU;
 }
 
-// Charge toutes les cellules et vérifie leurs liens avant utilisation.
-int charger_cellules(FILE *f, const EnteteLex *h, CelluleLex **cellules) {
-    assert(f != NULL);
-    assert(h != NULL);
-    assert(cellules != NULL);
-
-    *cellules = NULL;
-    if (h->nbCellules < 1 || fseek(f, h->tailleEntete, SEEK_SET) != 0)
-        return ERREUR_CONTENU;
-
-    size_t nombre = (size_t) h->nbCellules;
-    // Le dictionnaire réel contient environ trois millions de cellules.
-    if (h->nbCellules > 200000000) return ERREUR_CONTENU;
-    CelluleLex *donnees = malloc(nombre * sizeof(*donnees));
-    if (donnees == NULL) return ERREUR_FICHIER;
-
-    if (fread(donnees, sizeof(*donnees), nombre, f) != nombre) {
-        free(donnees);
-        return ERREUR_CONTENU;
+// Parcourt les frères sans dépasser le nombre de lettres de l'alphabet.
+static int parcourir_freres(FILE *f, const EnteteLex *h, int tete, char lettre,
+                            int *num, CelluleLex *c, int restants) {
+    if (tete == ABSENT_LEX) return LEX_ABSENT;
+    if (restants == 0 || lire_cellule(f, h, tete, c) != 0) return ERREUR_CONTENU;
+    if (c->elem == lettre) {
+        *num = tete;
+        return LEX_PRESENT;
     }
-    for (int i = 0; i < h->nbCellules; i++) {
-        if (!liens_valides(&donnees[i], i, h->nbCellules)) {
-            free(donnees);
-            return ERREUR_CONTENU;
-        }
-    }
-
-    *cellules = donnees;
-    return 0;
+    return parcourir_freres(f, h, c->frere, lettre, num, c, restants - 1);
 }
 
-// Cherche la lettre parmi les frères, au maximum une fois par lettre de l'alphabet.
-static int chercher_frere(FILE *f, const EnteteLex *h, int num, char lettre,
-                          CelluleLex *cellule, int restants) {
-    if (num == ABSENT_LEX) return LEX_ABSENT;
-    if (restants == 0 || lire_cellule(f, h, num, cellule) != 0) return ERREUR_CONTENU;
-    if (cellule->elem == lettre) return LEX_PRESENT;
-    return chercher_frere(f, h, cellule->frere, lettre, cellule, restants - 1);
+// Cherche une lettre parmi les frères à partir de la cellule tete.
+int chercher_lettre(FILE *f, const EnteteLex *h, int tete, char lettre,
+                    int *num, CelluleLex *c) {
+    assert(f != NULL && h != NULL);
+    assert(num != NULL && c != NULL);
+    return parcourir_freres(f, h, tete, lettre, num, c, 26);
 }
 
 // Suit une lettre par niveau jusqu'à identifier le mot ou le préfixe.
@@ -131,7 +110,7 @@ int statut_mot(FILE *f, const EnteteLex *h, int num, const char *mot) {
     assert(f != NULL && h != NULL);
     assert(mot != NULL);
     CelluleLex cellule;
-    int resultat = chercher_frere(f, h, num, *mot, &cellule, 26);
+    int resultat = chercher_lettre(f, h, num, *mot, &num, &cellule);
     if (resultat != LEX_PRESENT) return resultat;
     if (*(mot + 1) == '\0') return cellule.finDeMot ? LEX_PRESENT : LEX_PREFIXE;
     if (cellule.fils == ABSENT_LEX) return LEX_ABSENT;

@@ -65,13 +65,14 @@ head -c 20 "$dico" > "$tmp/tronque.lex" || exit 1
 verifier "dictionnaire tronqué" silence "" 253 bin/solve "$tmp/tronque.lex" 3 1 1 A
 verifier "texte à la place du dictionnaire binaire" silence "" 253 bin/solve tests/dico_solve.txt 3 1 1 A
 
-# Après l'en-tête de 16 octets, le fils de la deuxième cellule commence à l'octet 32.
+# L'octet 32 appartient au lien fils de la cellule 1 (U), lue avec la grille O U.
 cp "$dico" "$tmp/lien.lex" || exit 1
 printf '\000' | dd of="$tmp/lien.lex" bs=1 seek=32 conv=notrunc status=none || exit 1
-verifier "fils qui pointe en arrière" silence "" 253 bin/solve "$tmp/lien.lex" 3 1 1 A
+verifier "fils qui pointe en arrière" silence "" 253 bin/solve "$tmp/lien.lex" 3 1 2 O U
 cp "$dico" "$tmp/lien.lex" || exit 1
 printf '\177' | dd of="$tmp/lien.lex" bs=1 seek=32 conv=notrunc status=none || exit 1
-verifier "fils hors du dictionnaire" silence "" 253 bin/solve "$tmp/lien.lex" 3 1 1 A
+verifier "fils hors du dictionnaire" silence "" 253 bin/solve "$tmp/lien.lex" 3 1 2 O U
+verifier "cellule corrompue jamais lue" ligne "" 0 bin/solve "$tmp/lien.lex" 3 1 1 A
 verifier "affichage de l'auteur" auteur "" 255 bin/solve author
 
 printf 'Réussites : %d, échecs : %d\n' "$reussites" "$echecs"

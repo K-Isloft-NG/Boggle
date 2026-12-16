@@ -1,10 +1,9 @@
 #include <stdio.h>
-#include <stdlib.h>
 #include "author.h"
 #include "codes.h"
 #include "solveur.h"
 
-// Charge le dictionnaire et affiche les mots de la grille.
+// Ouvre le dictionnaire et affiche les mots de la grille.
 int main(int argc, char *argv[]) {
     if (traiter_auteur(argc, argv)) return CODE_RETOUR_AUTEUR;
     if (argc < 6) {
@@ -34,21 +33,21 @@ int main(int argc, char *argv[]) {
     }
 
     EnteteLex entete;
-    CelluleLex *cellules = NULL;
-    resultat = lire_entete(fichier, &entete);
-    if (resultat == 0) resultat = charger_cellules(fichier, &entete, &cellules);
-    if (fclose(fichier) != 0 && resultat == 0) resultat = ERREUR_FICHIER;
-    if (resultat != 0) {
+    if (lire_entete(fichier, &entete) != 0) {
+        fclose(fichier);
         fprintf(stderr, "Impossible de charger le dictionnaire : %s\n", argv[1]);
-        free(cellules);
-        return resultat;
+        return ERREUR_CONTENU;
     }
 
-    int nbMots = resoudre(cellules, entete.nbCellules, &grille, minimum, stdout);
-    free(cellules);
+    int nbMots = resoudre(fichier, &entete, &grille, minimum, stdout);
+    int fermeture = fclose(fichier);
     if (nbMots < 0) {
-        fprintf(stderr, "Mémoire insuffisante pour la recherche\n");
+        fprintf(stderr, "Dictionnaire corrompu ou mémoire insuffisante : %s\n", argv[1]);
         return ERREUR_CONTENU;
+    }
+    if (fermeture != 0) {
+        fprintf(stderr, "Impossible de charger le dictionnaire : %s\n", argv[1]);
+        return ERREUR_FICHIER;
     }
     return 0;
 }

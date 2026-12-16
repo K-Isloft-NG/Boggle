@@ -74,7 +74,7 @@ OUI VIE VIRE ...
 
 Paramètres : le dictionnaire binaire, la longueur minimale des mots (ici `3`), la hauteur et la largeur de la grille (ici `4 4`), puis les cases ligne par ligne.
 
-Affiche sur une ligne tous les mots du dictionnaire présents dans la grille et d'au moins 3 lettres (`QU` compte pour deux lettres), chacun une seule fois. La recherche parcourt la grille et l'arbre en même temps et abandonne un chemin dès que son préfixe n'existe plus dans le dictionnaire. Pour le dictionnaire complet : environ 0,02 s et 38 Mo de mémoire pour une grille 4 x 4.
+Affiche sur une ligne tous les mots du dictionnaire présents dans la grille et d'au moins 3 lettres (`QU` compte pour deux lettres), chacun une seule fois. La recherche parcourt la grille et l'arbre en même temps et abandonne un chemin dès que son préfixe n'existe plus dans le dictionnaire. Le fichier `.lex` n'est pas chargé en mémoire : la recherche lit sur le disque, avec `fseek` puis `fread`, uniquement les cellules dont elle a besoin, comme `dictionnary_lookup`. Seul un tableau d'un octet par cellule reste en mémoire, pour n'afficher chaque mot qu'une fois. Pour le dictionnaire complet et une grille 4 x 4 : environ 0,006 s et 2 Mo de mémoire.
 
 ### score
 
