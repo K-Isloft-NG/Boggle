@@ -73,6 +73,39 @@ else
     echo "IGNORE grille réelle 7 par 9"
     echo "IGNORE répartition sur 10000 cases"
 fi
+grilles=$(mktemp) || exit 1
+for i in {1..20}; do
+    bin/grid_build tests/freq_alphabet.txt 4 4 >> "$grilles" || exit 1
+done
+nombre=$(sort -u "$grilles" | wc -l)
+rm -f -- "$grilles"
+if [ "$nombre" -eq 20 ]; then
+    echo "OK vingt appels successifs donnent vingt grilles différentes"
+    reussites=$((reussites + 1))
+else
+    echo "ECHEC vingt appels successifs donnent vingt grilles différentes : $nombre distinctes"
+    echecs=$((echecs + 1))
+fi
+
+dossier=$(mktemp -d) || exit 1
+pids=""
+for i in {1..10}; do
+    bin/grid_build tests/freq_alphabet.txt 4 4 > "$dossier/$i" &
+    pids="$pids $!"
+done
+statut=0
+for pid in $pids; do
+    wait "$pid" || statut=1
+done
+nombre=$(cat "$dossier/"* | sort -u | wc -l)
+rm -rf -- "$dossier"
+if [ "$statut" -eq 0 ] && [ "$nombre" -eq 10 ]; then
+    echo "OK dix appels simultanés donnent dix grilles différentes"
+    reussites=$((reussites + 1))
+else
+    echo "ECHEC dix appels simultanés donnent dix grilles différentes : $nombre distinctes"
+    echecs=$((echecs + 1))
+fi
 printf 'Réussites : %d, échecs : %d\n' "$reussites" "$echecs"
 if [ "$echecs" -ne 0 ]; then exit 1; fi
 exit 0

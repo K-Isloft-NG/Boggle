@@ -1,6 +1,5 @@
 #include <stdio.h>
 #include <stdlib.h>
-#include <time.h>
 #include "author.h"
 #include "frequences.h"
 #include "grille.h"
@@ -23,7 +22,7 @@ int main(int argc, char *argv[]) {
         fprintf(stderr, "Fichier de fréquences invalide ou inaccessible\n");
         return resultat;
     }
-    srand((unsigned int) time(NULL));
+    srand(graine_aleatoire());
     for (int i = 0; i < hauteur * largeur; i++) {
         if (i > 0) printf(" ");
         printf("%s", tirer_symbole(&table));

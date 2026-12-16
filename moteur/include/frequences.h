@@ -18,6 +18,9 @@ typedef struct {
 // Charge et vérifie les fréquences depuis un fichier.
 int charger_frequences(const char *chemin, TableFrequences *table);
 
+// Calcule une graine différente à chaque appel du programme.
+unsigned int graine_aleatoire(void);
+
 // Tire un symbole selon son poids.
 const char *tirer_symbole(const TableFrequences *table);
 

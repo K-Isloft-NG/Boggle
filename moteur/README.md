@@ -54,6 +54,8 @@ Tire une grille aléatoire de 4 lignes et 4 colonnes et l'affiche sur une ligne.
 
 Les deux nombres sont la hauteur (nombre de lignes) puis la largeur (nombre de colonnes). Dimensions acceptées, pour tous les exécutables qui prennent une grille : de 1 à 1000. Cette borne évite tout dépassement d'entier à la lecture et garde une mémoire raisonnable (un million de cases au plus), bien au-delà des grilles de jeu (4 x 4 ou 5 x 5).
 
+Le générateur aléatoire est initialisé à chaque appel à partir de l'heure (secondes et nanosecondes) et du numéro du processus : deux appels lancés dans la même seconde donnent des grilles différentes.
+
 ### grid_path
 
 ```sh

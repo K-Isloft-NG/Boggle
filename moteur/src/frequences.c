@@ -2,6 +2,8 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <time.h>
+#include <unistd.h>
 #include "frequences.h"
 
 // Lit une entrée et vérifie le symbole et le poids.
@@ -64,6 +66,22 @@ int charger_frequences(const char *chemin, TableFrequences *table) {
     }
     fclose(fichier);
     return 0;
+}
+
+// Calcule une graine à partir de l'heure et du processus.
+unsigned int graine_aleatoire(void) {
+    struct timespec heure;
+    if (clock_gettime(CLOCK_REALTIME, &heure) != 0) {
+        heure.tv_sec = time(NULL);
+        heure.tv_nsec = 0;
+    }
+
+    // Les calculs non signés se font modulo la taille du type.
+    // Le dépassement conserve les bits de poids faible de la graine.
+    unsigned int graine = (unsigned int) heure.tv_sec;
+    graine = graine * 1000003u + (unsigned int) heure.tv_nsec;
+    graine = graine * 1000003u + (unsigned int) getpid();
+    return graine;
 }
 
 // Tire un symbole en parcourant les poids.
