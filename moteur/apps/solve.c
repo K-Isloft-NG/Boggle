@@ -46,7 +46,7 @@ int main(int argc, char *argv[]) {
         return ERREUR_CONTENU;
     }
     if (fermeture != 0) {
-        fprintf(stderr, "Impossible de charger le dictionnaire : %s\n", argv[1]);
+        fprintf(stderr, "Impossible de fermer le dictionnaire : %s\n", argv[1]);
         return ERREUR_FICHIER;
     }
     return 0;

@@ -99,7 +99,7 @@ Chaque exécutable lancé avec le seul argument `author` affiche `Auteur: ...` e
 | `254` | fichier introuvable ou illisible |
 | `255` | paramètres manquants ou invalides, ou argument `author` |
 
-En cas d'erreur, rien n'est écrit sur la sortie standard ; la plupart des exécutables écrivent un message sur la sortie d'erreur (`dictionnary_lookup` reste muet, seul son code compte).
+En cas d'erreur, un message est écrit sur la sortie d'erreur (`dictionnary_lookup` reste muet, seul son code compte) et rien n'est écrit sur la sortie standard. Seule exception : si `solve` rencontre une cellule corrompue pendant la recherche, il renvoie `253` après avoir pu afficher une partie des mots, sans fin de ligne.
 
 ## Tests
 

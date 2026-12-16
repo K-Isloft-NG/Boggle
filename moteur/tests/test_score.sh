@@ -1,5 +1,4 @@
 #!/bin/bash
-# Tests de l'exécutable score. À lancer après make.
 cd "$(dirname "$0")/.." || exit 1
 reussites=0
 echecs=0
@@ -13,10 +12,10 @@ verifier() {
     sortie=$("$@")
     code=$?
     if [ "$sortie" = "$attendu" ] && [ "$code" -eq "$code_attendu" ]; then
-        echo "OK     $description"
+        echo "OK $description"
         reussites=$((reussites + 1))
     else
-        echo "ECHEC  $description : sortie='$sortie', code=$code"
+        echo "ECHEC $description : sortie='$sortie', code=$code"
         echecs=$((echecs + 1))
     fi
 }
@@ -27,15 +26,15 @@ code=$?
 case "$sortie" in
     "Auteur: "*)
         if [ "$code" -eq 255 ]; then
-            echo "OK     paramètre author"
+            echo "OK paramètre author"
             reussites=$((reussites + 1))
         else
-            echo "ECHEC  paramètre author : code=$code"
+            echo "ECHEC paramètre author : code=$code"
             echecs=$((echecs + 1))
         fi
         ;;
     *)
-        echo "ECHEC  paramètre author : sortie='$sortie'"
+        echo "ECHEC paramètre author : sortie='$sortie'"
         echecs=$((echecs + 1))
         ;;
 esac
