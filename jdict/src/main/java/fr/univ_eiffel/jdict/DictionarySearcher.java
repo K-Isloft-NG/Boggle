@@ -19,7 +19,11 @@ public final class DictionarySearcher {
     private DictionarySearcher() {
     }
 
-    /** Lance la recherche sur les fichiers du dictionnaire. */
+    /**
+     * Lance la recherche sur les fichiers du dictionnaire.
+     *
+     * @param args chemin de base et requête, précédée éventuellement de {@code yaml:}
+     */
     public static void main(String[] args) {
         int code = run(args, System.out, System.err);
         if (code != 0) {

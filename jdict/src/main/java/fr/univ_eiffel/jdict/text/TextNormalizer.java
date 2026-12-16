@@ -11,7 +11,12 @@ public final class TextNormalizer {
     private TextNormalizer() {
     }
 
-    /** Retire les marques diacritiques, met en majuscules et développe les ligatures. */
+    /**
+     * Retire les marques diacritiques, met en majuscules et développe les ligatures.
+     *
+     * @param text texte à normaliser
+     * @return texte normalisé, avec les ligatures Œ et Æ développées
+     */
     public static String normalize(String text) {
         String decomposed = Normalizer.normalize(text, Normalizer.Form.NFD);
         String withoutMarks = MARKS.matcher(decomposed).replaceAll("");

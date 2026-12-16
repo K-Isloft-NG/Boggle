@@ -14,13 +14,32 @@ import java.util.Optional;
 public abstract class AbstractWiktionaryExtractor implements LanguageExtractor {
     private static final String REDIRECT = "#REDIRECT";
 
-    /** Indique si un titre de niveau 2 ouvre la section de la langue. */
+    /** Initialise le parcours commun aux extracteurs de langue. */
+    public AbstractWiktionaryExtractor() {
+    }
+
+    /**
+     * Indique si un titre de niveau 2 ouvre la section de la langue.
+     *
+     * @param line ligne de titre à examiner
+     * @return {@code true} si le titre ouvre la section recherchée
+     */
     protected abstract boolean isLanguageHeading(String line);
 
-    /** Renvoie le type de mot introduit par un titre de niveau 3 ou plus. */
+    /**
+     * Renvoie le type de mot introduit par un titre de niveau 3 ou plus.
+     *
+     * @param headingLine ligne de titre à examiner
+     * @return type reconnu, ou résultat vide si le titre ne désigne aucun type
+     */
     protected abstract Optional<String> wordTypeOf(String headingLine);
 
-    /** Extrait les définitions de la langue, dans l'ordre de la page. */
+    /**
+     * Extrait les définitions de la langue, dans l'ordre de la page.
+     *
+     * @param page page à examiner
+     * @return entrée dans la langue choisie, ou résultat vide pour une redirection ou une page sans définition retenue
+     */
     @Override
     public final Optional<DictionaryEntry> extract(WikiPage page) {
         String text = page.text();

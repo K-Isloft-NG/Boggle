@@ -4,7 +4,16 @@ import java.util.Arrays;
 
 /** Stocke chaque ligne sans compression avec un LF final. */
 public final class PlainCodec implements EntryCodec {
-    /** Ajoute un LF aux octets de l'entrée. */
+    /** Crée le codec de stockage sans compression. */
+    public PlainCodec() {
+    }
+
+    /**
+     * Ajoute un LF aux octets de l'entrée.
+     *
+     * @param line octets de l'entrée sans fin de ligne
+     * @return octets de l'entrée suivis d'un LF
+     */
     @Override
     public byte[] encode(byte[] line) {
         byte[] stored = Arrays.copyOf(line, line.length + 1);
@@ -12,7 +21,12 @@ public final class PlainCodec implements EntryCodec {
         return stored;
     }
 
-    /** Retire le LF final s'il est présent. */
+    /**
+     * Retire le LF final s'il est présent.
+     *
+     * @param stored octets enregistrés
+     * @return octets de l'entrée sans LF final
+     */
     @Override
     public byte[] decode(byte[] stored) {
         if (stored.length > 0 && stored[stored.length - 1] == '\n') {

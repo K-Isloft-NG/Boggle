@@ -21,7 +21,15 @@ public final class CharTableBuilder {
     private final long[] letters = new long[ALPHABET_SIZE];
     private final long[][] pairs = new long[ALPHABET_SIZE][ALPHABET_SIZE];
 
-    /** Compte les lettres et les paires dans le titre et les définitions. */
+    /** Initialise le comptage des lettres et des digrammes. */
+    public CharTableBuilder() {
+    }
+
+    /**
+     * Compte les lettres et les paires dans le titre et les définitions.
+     *
+     * @param entry entrée dont le titre et les définitions sont comptés
+     */
     public void accept(DictionaryEntry entry) {
         count(TextNormalizer.normalize(entry.title()));
         for (List<String> definitions : entry.definitions().values()) {
@@ -47,7 +55,11 @@ public final class CharTableBuilder {
         }
     }
 
-    /** Renvoie les cases pondérées par partition des occurrences, dans l'ordre alphabétique. */
+    /**
+     * Renvoie les cases pondérées par partition des occurrences, dans l'ordre alphabétique.
+     *
+     * @return lettres et digrammes retenus avec leurs poids
+     */
     public List<CharWeight> build() {
         Map<String, Long> counts = new TreeMap<>();
         long[] remaining = letters.clone();
@@ -86,7 +98,13 @@ public final class CharTableBuilder {
         return String.valueOf((char) ('A' + index));
     }
 
-    /** Écrit les cases et leurs poids en ASCII avec un LF par ligne. */
+    /**
+     * Écrit les cases et leurs poids en ASCII avec un LF par ligne.
+     *
+     * @param weights cases pondérées dans l'ordre d'écriture
+     * @param out flux de destination
+     * @throws IOException si l'écriture ou la vidange du tampon échoue
+     */
     public static void write(List<CharWeight> weights, OutputStream out) throws IOException {
         BufferedOutputStream buffered = new BufferedOutputStream(out);
         for (CharWeight weight : weights) {

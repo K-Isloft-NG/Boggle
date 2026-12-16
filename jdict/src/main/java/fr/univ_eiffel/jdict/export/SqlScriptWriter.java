@@ -11,7 +11,16 @@ public final class SqlScriptWriter {
     private SqlScriptWriter() {
     }
 
-    /** Valide les champs et renvoie le script SQL terminé par un LF. */
+    /**
+     * Valide les champs et renvoie le script SQL terminé par un LF.
+     *
+     * @param language code de langue de deux lettres minuscules
+     * @param label libellé de 1 à 100 caractères, sans caractère de contrôle
+     * @param version date de version sur huit chiffres
+     * @param wordCount nombre positif de mots normalisés
+     * @return script d'insertion rejouable
+     * @throws IllegalArgumentException si l'un des champs est invalide
+     */
     public static String render(String language, String label, String version, long wordCount) {
         if (language == null || !LANGUAGE.matcher(language).matches()) {
             throw new IllegalArgumentException("La langue doit contenir deux lettres minuscules.");

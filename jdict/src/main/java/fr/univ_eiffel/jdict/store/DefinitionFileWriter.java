@@ -21,7 +21,15 @@ public final class DefinitionFileWriter implements Closeable {
     private final EntryCodec codec;
     private long position;
 
-    /** Ouvre le fichier et écrit la ligne d'en-tête en UTF-8. */
+    /**
+     * Ouvre le fichier et écrit la ligne d'en-tête en UTF-8.
+     *
+     * @param file chemin du fichier de définitions à créer ou à remplacer
+     * @param header métadonnées du dictionnaire
+     * @param serializer sérialiseur de l'en-tête et des entrées
+     * @param codec codec appliqué à chaque entrée
+     * @throws IOException si la création du fichier ou l'écriture de l'en-tête échoue
+     */
     public DefinitionFileWriter(Path file, DefinitionFileHeader header, EntrySerializer serializer, EntryCodec codec)
             throws IOException {
         this.serializer = Objects.requireNonNull(serializer);
@@ -46,7 +54,14 @@ public final class DefinitionFileWriter implements Closeable {
         position = headerBytes.length;
     }
 
-    /** Écrit une entrée et renvoie l'intervalle de ses octets dans le fichier. */
+    /**
+     * Écrit une entrée et renvoie l'intervalle de ses octets dans le fichier.
+     *
+     * @param entry entrée à sérialiser et à encoder
+     * @return titre et bornes inclusives destinés à l'index
+     * @throws DictionaryFormatException si la position finale dépasse la capacité de l'index
+     * @throws IOException si l'écriture échoue
+     */
     public IndexEntry write(DictionaryEntry entry) throws IOException {
         byte[] line = serializer.serialize(entry).getBytes(StandardCharsets.UTF_8);
         byte[] stored = codec.encode(line);
@@ -60,7 +75,11 @@ public final class DefinitionFileWriter implements Closeable {
         return indexEntry;
     }
 
-    /** Vide le tampon et ferme le fichier de définitions. */
+    /**
+     * Vide le tampon et ferme le fichier de définitions.
+     *
+     * @throws IOException si l'écriture des derniers octets ou la fermeture échoue
+     */
     @Override
     public void close() throws IOException {
         output.close();

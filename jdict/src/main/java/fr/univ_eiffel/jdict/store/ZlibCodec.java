@@ -10,7 +10,16 @@ public final class ZlibCodec implements EntryCodec {
     private static final int BUFFER_SIZE = 8192;
     private static final String INVALID_ENTRY = "Entree zlib invalide";
 
-    /** Compresse les octets d'une entrée sans ajouter de séparateur. */
+    /** Crée le codec zlib utilisé pour les blocs indépendants. */
+    public ZlibCodec() {
+    }
+
+    /**
+     * Compresse les octets d'une entrée sans ajouter de séparateur.
+     *
+     * @param line octets UTF-8 d'une entrée sans fin de ligne
+     * @return bloc zlib indépendant
+     */
     @Override
     public byte[] encode(byte[] line) {
         Deflater deflater = new Deflater(Deflater.DEFAULT_COMPRESSION);
@@ -29,7 +38,13 @@ public final class ZlibCodec implements EntryCodec {
         }
     }
 
-    /** Décompresse une entrée et signale les flux invalides ou tronqués. */
+    /**
+     * Décompresse une entrée et signale les flux invalides ou tronqués.
+     *
+     * @param stored octets d'un bloc zlib
+     * @return octets décompressés de l'entrée
+     * @throws IllegalStateException si le bloc est invalide, tronqué ou exige un dictionnaire externe
+     */
     @Override
     public byte[] decode(byte[] stored) {
         Inflater inflater = new Inflater();

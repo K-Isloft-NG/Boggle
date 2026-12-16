@@ -14,7 +14,17 @@ public final class YamlEntryFormatter implements EntryFormatter {
     private static final JSONParserConfiguration STRICT_JSON = new JSONParserConfiguration().withStrictMode();
     private static final HexFormat UPPER_HEX = HexFormat.of().withUpperCase();
 
-    /** Formate le titre et les définitions en un document YAML. */
+    /** Crée un formateur qui restitue les entrées en YAML. */
+    public YamlEntryFormatter() {
+    }
+
+    /**
+     * Formate le titre et les définitions en un document YAML.
+     *
+     * @param jsonLine objet JSON représentant une entrée
+     * @return document YAML terminé par un LF
+     * @throws DictionaryFormatException si le JSON ou les champs d'entrée sont invalides
+     */
     @Override
     public String format(String jsonLine) throws DictionaryFormatException {
         try {

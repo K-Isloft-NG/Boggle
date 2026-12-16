@@ -12,7 +12,13 @@ public final class LanguageExtractors {
     private LanguageExtractors() {
     }
 
-    /** Renvoie l'extracteur d'une langue prise en charge. */
+    /**
+     * Renvoie l'extracteur d'une langue prise en charge.
+     *
+     * @param code code de langue
+     * @return extracteur enregistré pour le code
+     * @throws IllegalArgumentException si le code n'est pas pris en charge
+     */
     public static LanguageExtractor forCode(String code) {
         LanguageExtractor extractor = EXTRACTORS.get(code);
         if (extractor == null) {
@@ -22,7 +28,11 @@ public final class LanguageExtractors {
         return extractor;
     }
 
-    /** Renvoie les codes de langue pris en charge. */
+    /**
+     * Renvoie les codes de langue pris en charge.
+     *
+     * @return ensemble des codes enregistrés
+     */
     public static Set<String> supportedCodes() {
         return EXTRACTORS.keySet();
     }

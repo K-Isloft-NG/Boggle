@@ -22,12 +22,24 @@ public final class DumpReader implements Closeable {
     private final InputStream input;
     private boolean started;
 
-    /** Prend en charge un flux XML déjà décompressé. */
+    /**
+     * Prend en charge un flux XML déjà décompressé.
+     *
+     * @param xml flux XML en UTF-8
+     * @throws NullPointerException si le flux est absent
+     */
     public DumpReader(InputStream xml) {
         input = Objects.requireNonNull(xml, "Le flux XML est obligatoire.");
     }
 
-    /** Ouvre un flux XML compressé en bzip2. */
+    /**
+     * Ouvre un flux XML compressé en bzip2.
+     *
+     * @param compressed flux bzip2 qui contient le XML du dump
+     * @return lecteur de pages à fermer après usage
+     * @throws DictionaryFormatException si le flux bzip2 ne peut pas être ouvert
+     * @throws IOException si la préparation de la lecture échoue
+     */
     public static DumpReader fromBzip2(InputStream compressed) throws IOException {
         BufferedInputStream buffered = new BufferedInputStream(
                 Objects.requireNonNull(compressed, "Le flux bzip2 est obligatoire."));
@@ -45,7 +57,14 @@ public final class DumpReader implements Closeable {
         }
     }
 
-    /** Transmet une seule fois les pages de l'espace 0 dans l'ordre du dump. */
+    /**
+     * Transmet une seule fois les pages de l'espace 0 dans l'ordre du dump.
+     *
+     * @param consumer traitement appelé pour chaque page de l'espace principal
+     * @throws IllegalStateException si un parcours a déjà été lancé
+     * @throws DictionaryFormatException si un titre requis manque ou si le XML est invalide
+     * @throws IOException si la lecture du dump échoue
+     */
     public void forEachPage(Consumer<WikiPage> consumer) throws IOException {
         Objects.requireNonNull(consumer, "Le traitement des pages est obligatoire.");
         if (started) {
@@ -127,7 +146,11 @@ public final class DumpReader implements Closeable {
         }
     }
 
-    /** Ferme le flux fourni au lecteur. */
+    /**
+     * Ferme le flux fourni au lecteur.
+     *
+     * @throws IOException si la fermeture du flux échoue
+     */
     @Override
     public void close() throws IOException {
         input.close();

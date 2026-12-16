@@ -24,13 +24,25 @@ public final class DictionaryLookup implements Closeable {
     private final IndexReader index;
     private final RandomEntryReader entries;
 
-    /** Associe l'index à son lecteur de définitions. */
+    /**
+     * Associe l'index à son lecteur de définitions.
+     *
+     * @param index lecteur des positions triées
+     * @param entries lecteur des entrées référencées par les positions
+     */
     public DictionaryLookup(IndexReader index, RandomEntryReader entries) {
         this.index = index;
         this.entries = entries;
     }
 
-    /** Ouvre l'index et choisit le codec à partir de l'en-tête des définitions. */
+    /**
+     * Ouvre l'index et choisit le codec à partir de l'en-tête des définitions.
+     *
+     * @param base chemin du dictionnaire sans extension
+     * @return dictionnaire ouvert à fermer après la recherche
+     * @throws DictionaryFormatException si l'index, l'en-tête ou le codec est invalide
+     * @throws IOException si l'un des fichiers ne peut pas être ouvert ou lu
+     */
     public static DictionaryLookup open(Path base) throws IOException {
         DictionaryLocation location = new DictionaryLocation(base, false);
         IndexReader index = new BinaryIndexReader(location.indexFile());
@@ -48,7 +60,14 @@ public final class DictionaryLookup implements Closeable {
         }
     }
 
-    /** Renvoie les lignes JSON trouvées, dans l'ordre de l'index. */
+    /**
+     * Renvoie les lignes JSON trouvées, dans l'ordre de l'index.
+     *
+     * @param query requête exacte ou normalisée
+     * @return lignes JSON sans leur séparateur, ou liste vide en l'absence de résultat
+     * @throws DictionaryFormatException si une entrée ou sa position est invalide
+     * @throws IOException si la lecture échoue
+     */
     public List<String> find(SearchQuery query) throws IOException {
         TreeSet<Integer> positions = new TreeSet<>();
         boolean normalized = query.normalized();
@@ -109,7 +128,11 @@ public final class DictionaryLookup implements Closeable {
         return new DictionaryFormatException("Entree zlib invalide a l'octet " + range.start() + ".", error);
     }
 
-    /** Ferme le lecteur de définitions et le lecteur d'index. */
+    /**
+     * Ferme le lecteur de définitions et le lecteur d'index.
+     *
+     * @throws IOException si la fermeture d'un des lecteurs échoue
+     */
     @Override
     public void close() throws IOException {
         try (index) {

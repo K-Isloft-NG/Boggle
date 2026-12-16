@@ -14,11 +14,30 @@ import java.util.function.LongConsumer;
 public final class DictionaryBuilder {
     private static final int PROGRESS_INTERVAL = 100_000;
 
-    /** Indique le nombre de pages lues et d'entrées écrites. */
+    /** Crée un assembleur de dictionnaire. */
+    public DictionaryBuilder() {
+    }
+
+    /**
+     * Indique le nombre de pages lues et d'entrées écrites.
+     *
+     * @param pages nombre de pages de l'espace principal lues
+     * @param entries nombre d'entrées écrites
+     */
     public record BuildReport(long pages, long entries) {
     }
 
-    /** Construit le dictionnaire et signale la progression de la lecture. */
+    /**
+     * Construit le dictionnaire et signale la progression de la lecture.
+     *
+     * @param reader lecteur du dump, encore inutilisé
+     * @param extractor extracteur de la langue choisie
+     * @param writer fichier de définitions ouvert à l'écriture
+     * @param index collecteur des positions écrites
+     * @param progress traitement du compteur toutes les 100 000 pages
+     * @return nombres de pages lues et d'entrées écrites
+     * @throws IOException si la lecture du dump ou l'écriture des définitions échoue
+     */
     public BuildReport build(DumpReader reader, LanguageExtractor extractor, DefinitionFileWriter writer,
             IndexBuilder index, LongConsumer progress) throws IOException {
         Counters counts = new Counters();

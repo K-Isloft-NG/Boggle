@@ -23,7 +23,11 @@ public final class DictionaryMaker {
     private DictionaryMaker() {
     }
 
-    /** Construit le dictionnaire à partir des arguments de la commande. */
+    /**
+     * Construit le dictionnaire à partir des arguments de la commande.
+     *
+     * @param args code de langue et chemin de base, précédé éventuellement de {@code compressed:}
+     */
     public static void main(String[] args) {
         int code = run(args, System.in, System.err, Clock.systemUTC());
         if (code != 0) {

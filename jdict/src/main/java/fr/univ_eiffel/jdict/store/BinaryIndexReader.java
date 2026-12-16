@@ -17,7 +17,13 @@ public final class BinaryIndexReader implements IndexReader {
     private final RandomAccessFile input;
     private final int size;
 
-    /** Ouvre l'index et vérifie son en-tête et sa longueur. */
+    /**
+     * Ouvre l'index et vérifie son en-tête et sa longueur.
+     *
+     * @param file chemin du fichier d'index
+     * @throws DictionaryFormatException si la signature ou la longueur est invalide
+     * @throws IOException si le fichier ne peut pas être ouvert ou lu
+     */
     public BinaryIndexReader(Path file) throws IOException {
         input = new RandomAccessFile(file.toFile(), "r");
         try {
@@ -47,13 +53,25 @@ public final class BinaryIndexReader implements IndexReader {
         return (int) (bytes / RANGE_LENGTH);
     }
 
-    /** Renvoie le nombre de couples de positions du fichier. */
+    /**
+     * Renvoie le nombre de couples de positions du fichier.
+     *
+     * @return nombre de couples de positions après la signature
+     */
     @Override
     public int size() {
         return size;
     }
 
-    /** Lit uniquement le couple de positions demandé. */
+    /**
+     * Lit uniquement le couple de positions demandé.
+     *
+     * @param position numéro du couple, à partir de zéro
+     * @return bornes inclusives dans le fichier de définitions
+     * @throws IndexOutOfBoundsException si la position est hors de l'index
+     * @throws DictionaryFormatException si les bornes enregistrées sont invalides
+     * @throws IOException si la lecture échoue
+     */
     @Override
     public EntryRange range(int position) throws IOException {
         Objects.checkIndex(position, size);
@@ -67,7 +85,11 @@ public final class BinaryIndexReader implements IndexReader {
         }
     }
 
-    /** Ferme le fichier d'index. */
+    /**
+     * Ferme le fichier d'index.
+     *
+     * @throws IOException si la fermeture échoue
+     */
     @Override
     public void close() throws IOException {
         input.close();

@@ -6,9 +6,21 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
-/** Représente un mot et ses définitions, dans l'ordre de la page. */
+/**
+ * Représente un mot et ses définitions, dans l'ordre de la page.
+ *
+ * @param title titre exact du mot
+ * @param definitions définitions regroupées par type dans l'ordre d'insertion
+ */
 public record DictionaryEntry(String title, Map<String, List<String>> definitions) {
-    /** Vérifie les données et copie les définitions dans leur ordre. */
+    /**
+     * Vérifie les données et copie les définitions dans leur ordre.
+     *
+     * @param title titre exact du mot
+     * @param definitions définitions à copier, classées par type
+     * @throws NullPointerException si le titre, la table, un type, une liste ou une définition est absent
+     * @throws IllegalArgumentException si le titre est blanc, la table est vide ou une liste de définitions est vide
+     */
     public DictionaryEntry {
         if (Objects.requireNonNull(title, "Le titre est obligatoire.").isBlank()) {
             throw new IllegalArgumentException("Le titre est vide.");

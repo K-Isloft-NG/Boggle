@@ -15,7 +15,13 @@ public final class DumpStatistics {
     private DumpStatistics() {
     }
 
-    /** Renvoie les trois lignes de statistiques du dump. */
+    /**
+     * Renvoie les trois lignes de statistiques du dump.
+     *
+     * @param reader lecteur du dump, encore inutilisé
+     * @return nombre de pages, nombre de redirections et longueur maximale du texte
+     * @throws IOException si le dump ne peut pas être lu
+     */
     public static String summarize(DumpReader reader) throws IOException {
         return summarize(reader, null);
     }
@@ -33,7 +39,11 @@ public final class DumpStatistics {
                 + "texte le plus long: " + statistics.longest + "\n";
     }
 
-    /** Lit un dump sur l'entrée standard et affiche ses statistiques. */
+    /**
+     * Lit un dump sur l'entrée standard et affiche ses statistiques.
+     *
+     * @param args option {@code xml} pour un flux décompressé, sinon lecture en bzip2
+     */
     public static void main(String[] args) {
         long start = System.nanoTime();
         PrintStream diagnostics = System.err;

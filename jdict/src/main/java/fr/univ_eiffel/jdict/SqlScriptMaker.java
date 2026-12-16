@@ -18,7 +18,11 @@ public final class SqlScriptMaker {
     private SqlScriptMaker() {
     }
 
-    /** Écrit le script SQL sur la sortie standard. */
+    /**
+     * Écrit le script SQL sur la sortie standard.
+     *
+     * @param args chemin de base, fichier de mots, version sur huit chiffres et libellé
+     */
     public static void main(String[] args) {
         int code = run(args, System.out, System.err);
         if (code != 0) {

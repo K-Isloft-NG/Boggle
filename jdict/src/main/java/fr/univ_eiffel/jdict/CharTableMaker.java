@@ -16,7 +16,11 @@ public final class CharTableMaker {
     private CharTableMaker() {
     }
 
-    /** Écrit la table de lettres sur la sortie standard. */
+    /**
+     * Écrit la table de lettres sur la sortie standard.
+     *
+     * @param args chemin de base du dictionnaire
+     */
     public static void main(String[] args) {
         int code = run(args, System.out, System.err);
         if (code != 0) {

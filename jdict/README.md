@@ -4,7 +4,11 @@ JDict construit un dictionnaire hors ligne à partir d'un dump du Wiktionnaire f
 
 ## Prérequis
 
-- JDK 17 ou plus récent. La compilation utilise `--release 17`.
+- Un JDK complet en version 17 ou plus récente (pas seulement un environnement d'exécution Java).
+  La compilation utilise `--release 17`. Sous Ubuntu, installer le JDK avec `sudo apt install openjdk-21-jdk`.
+  Si Maven utilise seulement un JRE, le compilateur peut manquer. Le message
+  `release version 17 not supported` indique que le compilateur utilisé est trop ancien.
+  La commande `mvn -version` affiche le Java utilisé par Maven.
 - Maven 3.9.
 - Environ 2 Go de mémoire pour construire le dictionnaire complet. L'option `-Xmx2g` fixe la taille maximale du tas Java.
 - Assez d'espace pour le dump d'environ 890 Mo, le fichier `.dict` non compressé d'environ 330 Mo et son index.
@@ -24,6 +28,12 @@ Pour lancer uniquement les tests :
 ~~~text
 mvn test
 ~~~
+
+### Documentation
+
+Générer la Javadoc depuis le dossier `jdict` avec `mvn javadoc:javadoc`, puis ouvrir
+`target/reports/apidocs/index.html`. Le fichier [ARCHITECTURE.md](ARCHITECTURE.md)
+décrit le parcours des données, les formats et les points d'extension.
 
 ## Récupérer le dump
 
@@ -433,34 +443,10 @@ Mesures des 16, 17 et 23 novembre et des 10 et 11 décembre 2026, sur le dump fr
 
 ## Architecture
 
-Les classes qui lancent les commandes se trouvent à la racine du paquet `fr.univ_eiffel.jdict`. Elles traitent les arguments puis appellent les composants suivants.
-
-| Paquet | Rôle |
-|---|---|
-| `dump` | Décompresse bzip2 et lit le XML en flux pour extraire les pages de l'espace principal. |
-| `language` | Reconnaît les sections de langue et extrait les définitions du texte MediaWiki. |
-| `model` | Représente une page, une entrée et l'en-tête d'un dictionnaire. |
-| `store` | Sérialise, écrit, lit et indexe le dictionnaire et choisit le codec. |
-| `build` | Assemble le dictionnaire et trie les positions pour son index. |
-| `search` | Analyse la requête et cherche les positions par dichotomie. |
-| `format` | Convertit le résultat en texte JSON ou YAML pour la console. |
-| `text` | Normalise les titres, filtre les mots et retire le balisage utile au comptage. |
-| `export` | Produit la liste de mots, la table de poids et le script SQL. |
-
-### Points d'extension
-
-1. **Ajouter une langue.** Suivre `EnglishExtractor` en étendant `AbstractWiktionaryExtractor` et en définissant les méthodes qui reconnaissent le titre de langue et les types de mots. Ajouter une association entre le code et l'extracteur dans la table `EXTRACTORS` de `LanguageExtractors`.
-2. **Ajouter une compression.** Écrire un `EntryCodec` qui convertit une entrée dans les deux sens. Ajouter la branche correspondante dans `Codecs.forName`. Pour produire ce format, faire passer le même nom au codec et à l'en-tête lors de la construction.
-3. **Ajouter un format de fichier ou de sortie.** Pour un index, implémenter `IndexWriter` et `IndexReader` puis les sélectionner dans `DictionaryMaker` et `DictionaryLookup.open`. Pour une sérialisation des définitions, implémenter `EntrySerializer`, la sélectionner dans le constructeur de dictionnaire et adapter les lecteurs au format correspondant. Pour un affichage, implémenter `EntryFormatter` et ajouter le choix dans `DictionarySearcher`.
-
-## Choix de conception
-
-- Le fichier `words.txt` accepte seulement les lettres A à Z. La normalisation développe Œ en OE et Æ en AE. Les formes avec espace, trait d'union, apostrophe ou chiffre sont écartées car une grille ne possède pas ces cases.
-- La table compte les lettres dans les titres et les définitions après nettoyage du balisage. Une paire distincte est retenue si sa seconde lettre suit la première au moins 90 % du temps. Le poids d'une case est ramené à une échelle de 10 000, avec un minimum de 1.
-- La dichotomie cherche la première position dont la clé est supérieure ou égale à la clé demandée. Elle parcourt ensuite les clés égales pour une recherche normalisée.
-- `RandomAccessFile` permet d'accéder directement aux couples de positions pendant une recherche. Le fichier d'index n'est pas chargé en entier pour trouver un mot.
-- La compression zlib utilise un `Deflater` par entrée. Le programme libère ensuite ses ressources natives avec `end()`.
-- L'en-tête du `.dict` reste en clair. Le lecteur peut choisir le codec avant d'aborder les octets qui suivent.
+JDict lit le dump page par page, écrit les définitions au fil de l'extraction et trie leurs
+positions pour construire l'index. La recherche consulte cet index par dichotomie, tandis que
+les exports pour Boggle parcourent les définitions.
+Voir [ARCHITECTURE.md](ARCHITECTURE.md) pour le rôle des classes et les choix de conception.
 
 ## Tests
 

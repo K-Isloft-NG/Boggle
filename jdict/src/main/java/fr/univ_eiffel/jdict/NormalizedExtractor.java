@@ -18,7 +18,11 @@ public final class NormalizedExtractor {
     private NormalizedExtractor() {
     }
 
-    /** Écrit les mots sur la sortie standard. */
+    /**
+     * Écrit les mots sur la sortie standard.
+     *
+     * @param args chemin de base et, facultativement, types de mots séparés par des virgules
+     */
     public static void main(String[] args) {
         int code = run(args, System.out, System.err);
         if (code != 0) {

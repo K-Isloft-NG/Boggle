@@ -10,7 +10,16 @@ import java.util.StringJoiner;
 
 /** Écrit les lignes JSON du dictionnaire en conservant l'ordre des champs. */
 public final class JsonEntrySerializer implements EntrySerializer {
-    /** Sérialise le titre et ses définitions sur une ligne JSON. */
+    /** Crée un sérialiseur de lignes JSON pour le dictionnaire. */
+    public JsonEntrySerializer() {
+    }
+
+    /**
+     * Sérialise le titre et ses définitions sur une ligne JSON.
+     *
+     * @param entry entrée à sérialiser
+     * @return objet JSON sans fin de ligne
+     */
     @Override
     public String serialize(DictionaryEntry entry) {
         StringJoiner types = new StringJoiner(",", "{", "}");
@@ -24,7 +33,12 @@ public final class JsonEntrySerializer implements EntrySerializer {
         return "{\"title\":" + quote(entry.title()) + ",\"definitions\":" + types + "}";
     }
 
-    /** Sérialise les métadonnées sur une ligne JSON. */
+    /**
+     * Sérialise les métadonnées sur une ligne JSON.
+     *
+     * @param header métadonnées à sérialiser
+     * @return objet JSON sans fin de ligne, avec le champ de compression si nécessaire
+     */
     @Override
     public String serializeHeader(DefinitionFileHeader header) {
         String metadata = "{\"description\":" + quote(header.description()) + ",\"created_on\":" + quote(header.createdOn())

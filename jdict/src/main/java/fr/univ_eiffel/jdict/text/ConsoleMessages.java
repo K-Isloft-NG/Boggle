@@ -11,7 +11,12 @@ public final class ConsoleMessages {
     private ConsoleMessages() {
     }
 
-    /** Renvoie le diagnostic en ASCII, en retirant les accents. */
+    /**
+     * Renvoie le diagnostic en ASCII, en retirant les accents.
+     *
+     * @param message diagnostic à convertir, éventuellement {@code null}
+     * @return diagnostic ASCII, avec {@code ?} pour les caractères sans équivalent
+     */
     public static String ascii(String message) {
         // Certaines consoles Windows affichent mal les accents des diagnostics.
         String decomposed = Normalizer.normalize(String.valueOf(message), Normalizer.Form.NFD);

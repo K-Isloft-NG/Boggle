@@ -31,7 +31,13 @@ public final class DefinitionFileReader implements Closeable {
     private final Path file;
     private boolean started;
 
-    /** Lit l'en-tête et prépare la lecture du fichier de définitions. */
+    /**
+     * Lit l'en-tête et prépare la lecture du fichier de définitions.
+     *
+     * @param file chemin du fichier de définitions
+     * @throws DictionaryFormatException si l'en-tête est invalide
+     * @throws IOException si le fichier ne peut pas être ouvert ou lu
+     */
     public DefinitionFileReader(Path file) throws IOException {
         this.file = file;
         header = DefinitionHeaderReader.read(file);
@@ -50,12 +56,24 @@ public final class DefinitionFileReader implements Closeable {
         }
     }
 
-    /** Renvoie l'en-tête du fichier. */
+    /**
+     * Renvoie l'en-tête du fichier.
+     *
+     * @return métadonnées lues à l'ouverture
+     */
     public DefinitionFileHeader header() {
         return header;
     }
 
-    /** Transmet chaque entrée une seule fois et renvoie leur nombre. */
+    /**
+     * Transmet chaque entrée une seule fois et renvoie leur nombre.
+     *
+     * @param consumer traitement appelé pour chaque entrée dans l'ordre du fichier de définitions
+     * @return nombre d'entrées transmises
+     * @throws IllegalStateException si un parcours a déjà été lancé
+     * @throws DictionaryFormatException si une entrée est invalide ou si l'index requis manque
+     * @throws IOException si la lecture échoue
+     */
     public long forEachEntry(Consumer<DictionaryEntry> consumer) throws IOException {
         Objects.requireNonNull(consumer);
         if (started) {
@@ -85,7 +103,11 @@ public final class DefinitionFileReader implements Closeable {
         return lineNumber - 1;
     }
 
-    /** Ferme le fichier de définitions. */
+    /**
+     * Ferme le fichier de définitions.
+     *
+     * @throws IOException si la fermeture échoue
+     */
     @Override
     public void close() throws IOException {
         if (input != null) {

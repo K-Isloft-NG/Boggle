@@ -5,7 +5,12 @@ public final class BoggleWordFilter {
     private BoggleWordFilter() {
     }
 
-    /** Accepte les mots non vides composés uniquement de lettres de A à Z. */
+    /**
+     * Accepte les mots non vides composés uniquement de lettres de A à Z.
+     *
+     * @param normalized titre déjà normalisé
+     * @return {@code true} si le mot est utilisable par le moteur
+     */
     public static boolean isBoggleWord(String normalized) {
         if (normalized.isEmpty()) {
             return false;

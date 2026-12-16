@@ -10,9 +10,20 @@ import java.util.List;
 
 /** Écrit l'en-tête et les positions binaires d'un index DICTINDX. */
 public final class BinaryIndexWriter implements IndexWriter {
+    /** Signature ASCII placée au début du fichier d'index. */
     public static final String HEADER = "DICTINDX";
 
-    /** Écrit deux entiers grand-boutistes par entrée. */
+    /** Crée un écrivain d'index au format DICTINDX. */
+    public BinaryIndexWriter() {
+    }
+
+    /**
+     * Écrit deux entiers grand-boutistes par entrée.
+     *
+     * @param file chemin de l'index à créer ou à remplacer
+     * @param sortedEntries entrées déjà triées par clé et titre
+     * @throws IOException si la création ou l'écriture échoue
+     */
     @Override
     public void write(Path file, List<IndexEntry> sortedEntries) throws IOException {
         Path parent = file.getParent();

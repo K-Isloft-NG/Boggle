@@ -20,17 +20,37 @@ public final class EnglishExtractor extends AbstractWiktionaryExtractor {
             "Syllable", "Symbol", "Phrase", "Proverb", "Prepositional phrase", "Abbreviation",
             "Acronym", "Initialism");
 
-    /** Renvoie le code de la langue anglaise. */
+    /** Crée un extracteur pour le Wiktionnaire anglais. */
+    public EnglishExtractor() {
+    }
+
+    /**
+     * Renvoie le code de la langue anglaise.
+     *
+     * @return code {@code en}
+     */
     @Override
     public String languageCode() {
         return "en";
     }
 
+    /**
+     * Reconnaît l'en-tête de la section anglaise.
+     *
+     * @param line ligne de titre à examiner
+     * @return {@code true} si le titre de niveau 2 est {@code English}
+     */
     @Override
     protected boolean isLanguageHeading(String line) {
         return LANGUAGE.matcher(line.strip()).matches();
     }
 
+    /**
+     * Lit la partie du discours dans un titre anglais de niveau 3 à 6.
+     *
+     * @param headingLine ligne de titre à examiner
+     * @return type en minuscules sans suffixe numérique, ou résultat vide si le type n'est pas reconnu
+     */
     @Override
     protected Optional<String> wordTypeOf(String headingLine) {
         Matcher match = HEADING.matcher(headingLine);

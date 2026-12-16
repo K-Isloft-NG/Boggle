@@ -5,7 +5,12 @@ public final class WikiMarkupStripper {
     private WikiMarkupStripper() {
     }
 
-    /** Renvoie le texte visible d'une définition pour le comptage des lettres. */
+    /**
+     * Renvoie le texte visible d'une définition pour le comptage des lettres.
+     *
+     * @param text définition en syntaxe MediaWiki
+     * @return texte visible, sans les modèles
+     */
     public static String strip(String text) {
         String withoutTemplates = removeTemplates(text);
         StringBuilder result = new StringBuilder();

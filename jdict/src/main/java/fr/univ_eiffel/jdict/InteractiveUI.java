@@ -31,7 +31,11 @@ public final class InteractiveUI {
     private InteractiveUI() {
     }
 
-    /** Lance la session sur les flux standard. */
+    /**
+     * Lance la session sur les flux standard.
+     *
+     * @param args chemin de base, précédé éventuellement de {@code --machine}
+     */
     public static void main(String[] args) {
         int code = run(args, System.in, System.out, System.err);
         if (code != 0) {
@@ -40,16 +44,16 @@ public final class InteractiveUI {
     }
 
     static int run(String[] args, InputStream in, OutputStream out, PrintStream err) {
-        boolean machine = args.length == 2 && args[0].equals("--machine");
-        if ((!machine && args.length != 1) || (args.length == 1 && args[0].startsWith("--"))
-                || (machine && args[1].startsWith("--"))) {
+        String path = dictionaryPath(args);
+        if (path == null) {
             err.print("Usage : InteractiveUI [--machine] <chemin sans extension>\n");
             return 2;
         }
+        boolean machine = args.length == 2;
 
         DictionaryLocation location;
         try {
-            location = DictionaryLocation.parse(args[machine ? 1 : 0]);
+            location = DictionaryLocation.parse(path);
         } catch (IllegalArgumentException error) {
             err.print("Chemin invalide\n");
             return 2;
@@ -69,6 +73,17 @@ public final class InteractiveUI {
             printError(err, error);
             return 1;
         }
+    }
+
+    /** Renvoie le chemin du dictionnaire, ou null si les arguments sont invalides. */
+    private static String dictionaryPath(String[] args) {
+        if (args.length == 1 && !args[0].startsWith("--")) {
+            return args[0];
+        }
+        if (args.length == 2 && args[0].equals("--machine") && !args[1].startsWith("--")) {
+            return args[1];
+        }
+        return null;
     }
 
     private static void session(DictionaryLookup lookup, BufferedReader reader, OutputStream out, PrintStream err,

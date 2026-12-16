@@ -25,7 +25,14 @@ public final class DefinitionHeaderReader {
     private DefinitionHeaderReader() {
     }
 
-    /** Lit et valide la ligne d'en-tête sans décoder les octets qui suivent. */
+    /**
+     * Lit et valide la ligne d'en-tête sans décoder les octets qui suivent.
+     *
+     * @param file chemin du fichier de définitions
+     * @return métadonnées de la première ligne
+     * @throws DictionaryFormatException si l'en-tête est invalide
+     * @throws IOException si le fichier ne peut pas être ouvert ou lu
+     */
     public static DefinitionFileHeader read(Path file) throws IOException {
         String message = "En-tete invalide : " + ConsoleMessages.ascii(file.toString());
         try (InputStream input = new BufferedInputStream(Files.newInputStream(file))) {
