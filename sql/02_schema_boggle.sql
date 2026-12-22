@@ -2,7 +2,7 @@
 -- SAÉ Boggle · Module L2 (R3.07 SQL et Programmation)
 -- Étape 2 : script DDL de création du schéma
 --
--- Source      : 01_conception/MCD_MLD.md (v2)
+-- Source      : sql/doc/MCD_MLD.md (v2)
 -- SGBD        : PostgreSQL 13 ou supérieur
 -- Dépendance  : sql/01_schema.sql, à exécuter avant ce script.
 -- Exécution   : psql -v ON_ERROR_STOP=1 -d <base> -f sql/02_schema_boggle.sql
@@ -118,7 +118,7 @@ CREATE TABLE partie (
 );
 
 COMMENT ON TABLE  partie         IS 'Parties de Boggle. Le détail de jeu est stocké en JSONB (consigne L2).';
-COMMENT ON COLUMN partie.donnees IS 'Config, grille, solutions, joueurs et propositions, résultat. Format : 01_conception/MCD_MLD.md, section 5.';
+COMMENT ON COLUMN partie.donnees IS 'Config, grille, solutions, joueurs et propositions, résultat. Format : sql/doc/MCD_MLD.md, section 5.';
 
 
 -- -----------------------------------------------------------------------------
