@@ -1,7 +1,7 @@
-# SAÉ Boggle · Module L2 (R3.07) · Étape 1 : MCD et MLD
+# SAÉ Boggle · Module L2 (R3.07) · MCD et MLD
 
 > Conception de la base PostgreSQL de la plateforme Boggle.
-> Statut : **v3** (22/12/2026). Base du script DDL de l'étape 2.
+> Statut : **v3** (22/12/2026). Base du script `sql/02_schema_boggle.sql`.
 
 ## Historique des versions
 
@@ -9,12 +9,12 @@
 |---|---|---|
 | v1 | 16/10/2026 | Première proposition |
 | v2 | 16/10/2026 | Retrait de tout élément relevant du module Dev Web (L3), qui n'a pas encore publié de consignes : tables `salon` et `message`, colonnes `email` et `mot_de_passe_hash`, limite de joueurs par salon. Prise en compte des précisions orales de M. Louvet. Clés primaires en `SERIAL` (notion vue en cours) |
-| v3 | 22/12/2026 | MCD et MLD dessinés dans Looping (formalisme Merise), table de correspondance avec les noms de la base ; colonne `date_creation` de l'utilisateur alignée sur la table |
+| v3 | 22/12/2026 | MCD et MLD dessinés dans Looping (formalisme Merise), table de correspondance avec les noms de la base ; colonne `date_creation` de l'utilisateur alignée sur la table ; mise à jour du texte avec l'état final du module (colonne `est_actif`, points ouverts, références aux scripts) |
 
 ## Règle de périmètre
 
-> Tant qu'un module n'a pas publié de consignes, on n'implémente rien pour lui, on ne suppose rien.
-> Les éléments retirés en v2 seront réétudiés **uniquement** après publication des consignes L3, en posant les questions à M. Fressin.
+> Le modèle ne couvre que les données décrites dans les consignes du module et dans l'interface du moteur de jeu.
+> Les salons et le chat relèvent du travail de groupe et ne figurent pas dans ce modèle.
 
 Sources utilisées : consignes L2, précisions orales de M. Louvet, interface du moteur de jeu (L1).
 
@@ -27,10 +27,10 @@ Sources utilisées : consignes L2, précisions orales de M. Louvet, interface du
 | Données des utilisateurs | Consigne L2 | Relationnel |
 | Données de partie : grille, résultats, scores, joueurs | Consigne L2 | **JSONB** (imposé) |
 | Traçabilité des parties | Consigne L2 | JSONB détaillé : chaque proposition de mot horodatée, avec son chemin et son verdict |
-| Interrogation via les opérateurs JSON PostgreSQL | Consigne L2 | Étape 4 |
-| Index adaptés aux données JSON | Consigne L2 | Étape 5 |
-| Procédure stockée d'affichage d'une partie | Consigne L2 | Étape 6 |
-| Procédures stockées (objectif du module) | Précision Louvet | Étape 6 : logique métier en SQL lorsque c'est pertinent ou requis, sans migrer tout le moteur C |
+| Interrogation via les opérateurs JSON PostgreSQL | Consigne L2 | `sql/04_requetes_json.sql` |
+| Index adaptés aux données JSON | Consigne L2 | `sql/05_index.sql`, mesures dans `sql/05_mesures_index.sql` |
+| Procédure stockée d'affichage d'une partie | Consigne L2 | Fonction `afficher_partie` (`sql/06_fonctions.sql`) |
+| Procédures stockées (objectif du module) | Précision orale de M. Louvet | Fonctions de `sql/06_fonctions.sql` : logique métier en SQL lorsque c'est pertinent ou requis, sans migrer tout le moteur C |
 | Dictionnaire utilisé pour valider les mots | Interface moteur L1 | Relationnel (table `dictionnaire`) |
 
 ### Règles de gestion
@@ -112,7 +112,7 @@ participation (#id_partie, #id_utilisateur, date_rejoint)
 
 Clés primaires : `php_utilisateurs.id`, `id_dictionnaire`, `id_partie`, `(id_partie, id_utilisateur)`.
 
-**Table unique des utilisateurs (décision du 11/11/2026).** L'entité Utilisateur est implémentée par la table `php_utilisateurs` du module L3, déjà utilisée par le serveur PHP pour l'inscription et la connexion (`code/sql/01_schema.sql`). Le module L2 ne crée pas de seconde table d'utilisateurs : `participation.id_utilisateur` référence `php_utilisateurs.id`. La colonne `est_actif` (RG2) est à ajouter par le module L3.
+**Table unique des utilisateurs (décision du 11/11/2026).** L'entité Utilisateur est implémentée par la table `php_utilisateurs` du module L3, déjà utilisée par le serveur PHP pour l'inscription et la connexion (`sql/01_schema.sql`). Le module L2 ne crée pas de seconde table d'utilisateurs : `participation.id_utilisateur` référence `php_utilisateurs.id`. La colonne `est_actif` (RG2) a été ajoutée par le module L3.
 
 | Clé étrangère | Référence | Comportement à la suppression |
 |---|---|---|
@@ -133,7 +133,7 @@ Convention : tables et colonnes en `snake_case`, au singulier, dans un schéma d
 | | email | `VARCHAR(254)` | NOT NULL, UNIQUE |
 | | mot_de_passe_hash | `VARCHAR(255)` | NOT NULL |
 | | date_creation | `TIMESTAMP` | NOT NULL, DEFAULT `NOW()` |
-| | est_actif | `BOOLEAN` | à ajouter par le module L3 (RG2) |
+| | est_actif | `BOOLEAN` | NOT NULL, DEFAULT `TRUE` (RG2) |
 | dictionnaire | id_dictionnaire | `SERIAL` | PK |
 | | code_langue | `CHAR(2)` | NOT NULL, CHECK (2 lettres minuscules) |
 | | libelle | `VARCHAR(100)` | NOT NULL |
@@ -206,7 +206,7 @@ Garanties posées dès le DDL (contraintes `CHECK` écrites avec les opérateurs
 - `grille` est un tableau dont la taille vaut exactement `lignes × colonnes` ;
 - `joueurs` est un tableau.
 
-Le contrôle fin (cohérence des scores, des chemins, des joueurs avec `participation`) relève de la logique métier : il sera fait dans les procédures stockées (étape 6).
+Le contrôle fin (cohérence des scores, des chemins, des joueurs avec `participation`) relève de la logique métier : il est fait par la fonction `controler_partie` (`sql/06_fonctions.sql`).
 
 Choix de conception :
 
@@ -241,7 +241,7 @@ La liste des joueurs d'une partie est stockée deux fois : dans la table `partic
 3. Unicité : la clé primaire (`id_partie`, `id_utilisateur`) interdit qu'un joueur apparaisse deux fois dans la même partie. Un tableau JSON accepte les doublons.
 4. Requête fréquente simple : « les parties d'un joueur » (liste des parties sur le site) est une jointure sur une clé, servie par un index B-tree classique.
 
-**Ce que cela coûte.** La même information est à deux endroits, donc les deux peuvent devenir incohérents : un joueur présent dans `participation` mais absent du JSON, ou l'inverse. Ce risque est traité par une fonction de contrôle de cohérence (étape 6) qui compare les deux listes pour une partie.
+**Ce que cela coûte.** La même information est à deux endroits, donc les deux peuvent devenir incohérents : un joueur présent dans `participation` mais absent du JSON, ou l'inverse. Ce risque est traité par la fonction de contrôle de cohérence `controler_partie`, qui compare les deux listes pour une partie.
 
 **Peut-on faire autrement ?** Deux alternatives ont été étudiées.
 
@@ -252,7 +252,7 @@ La liste des joueurs d'une partie est stockée deux fois : dans la table `partic
 
 **Pourquoi cette approche.** Le modèle hybride garde le meilleur des deux : l'intégrité du relationnel pour le lien joueur-partie, et la souplesse du JSON pour le détail d'une partie, lue en bloc. La redondance est limitée à des identifiants et elle est contrôlée.
 
-L'alternative A sera tout de même écrite à l'étape 4 (requête `@>`) et comparée à la jointure avec `EXPLAIN ANALYZE` à l'étape 5. Cela permet de défendre le choix avec une mesure, et pas seulement avec un argument.
+L'alternative A est tout de même écrite (opérateur `@>`, `sql/04_requetes_json.sql`) et comparée à la jointure avec `EXPLAIN ANALYZE` dans `sql/05_mesures_index.sql`. Cela permet de défendre le choix avec une mesure, et pas seulement avec un argument.
 
 ### 6.3 Normalisation
 
@@ -265,10 +265,10 @@ L'alternative A sera tout de même écrite à l'étape 4 (requête `@>`) et comp
 
 | # | Point | Statut |
 |---|---|---|
-| 1 | Éléments liés au module Dev Web (salons, chat, authentification) | **Partiellement résolu** (11/11) : consignes L3 publiées le 09/11, l'authentification est faite par L3 dans `php_utilisateurs`. Les autres besoins du PHP restent à relever |
+| 1 | Éléments liés au module Dev Web (salons, chat, authentification) | **Résolu** : l'authentification est faite par le module Dev Web dans `php_utilisateurs` ; les salons et le chat relèvent du travail de groupe |
 | 2 | Chemin des mots fourni par le moteur | **Résolu** : `grid_path` renvoie le chemin (indices de cases, base 0, lecture ligne par ligne). `solve` ne renvoie que les mots |
-| 3 | Procédure stockée ou fonction | **Résolu** : l'objectif de M. Louvet est l'usage des procédures stockées (voir point 4 pour l'affichage via `SELECT`) |
-| 4 | Affichage via un `SELECT` | **Résolu** : pas de langage imposé ; procédures et fonctions écrites en SQL pur (`LANGUAGE sql`), sans PL/pgSQL |
+| 3 | Procédure stockée ou fonction | **Résolu** : seule une fonction `RETURNS TABLE` s'appelle par un simple `SELECT`, comme le demande la consigne ; M. Louvet n'impose pas de langage (voir point 4) |
+| 4 | Affichage via un `SELECT` | **Résolu** : pas de langage imposé ; les cinq routines sont des fonctions écrites en SQL pur (`LANGUAGE sql`), sans PL/pgSQL |
 | 5 | Logique métier en SQL | **Clarifié** : la remarque de M. Louvet décrit ce que permet une procédure stockée (déplacer en SQL de la logique qu'on aurait écrite en C, bénéficier du cache SQL). Ce n'est pas une obligation de tout migrer : on ne passe en SQL que ce qui est pertinent ou requis. Toute logique migrée en SQL est supprimée du C (pas de doublon) |
 | 6 | Exécutable `score` du moteur C | **Résolu** (11/11) : le calcul du score reste dans le moteur C. Le SQL stocke, affiche, classe et contrôle la cohérence |
 | 7 | Table des utilisateurs | **Résolu** (11/11) : une seule table, `php_utilisateurs` (L3). Le L2 supprime sa table `utilisateur` ; `participation` pointe vers `php_utilisateurs` |
