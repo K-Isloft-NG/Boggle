@@ -9,6 +9,7 @@ use Boogle\Controller\MotDePasseController;
 use Boogle\Controller\PartieController;
 use Boogle\Controller\ProfilController;
 use Boogle\Controller\ReglesController;
+use Boogle\Controller\SalonController;
 use Boogle\Core\Router;
 
 // Liste blanche des pages : toute valeur de ?page= absente de ce tableau renvoie une erreur 404.
@@ -86,6 +87,41 @@ $routeur = new Router([
     'abandonner-partie' => [
         'controleur' => PartieController::class,
         'actions'    => ['POST' => 'abandonner'],
+        'prive'      => true,
+    ],
+    'salons' => [
+        'controleur' => SalonController::class,
+        'actions'    => ['GET' => 'liste'],
+        'prive'      => true,
+    ],
+    'salons-fragment' => [
+        'controleur' => SalonController::class,
+        'actions'    => ['GET' => 'fragmentListe'],
+        'prive'      => true,
+    ],
+    'salon-creer' => [
+        'controleur' => SalonController::class,
+        'actions'    => ['POST' => 'creer'],
+        'prive'      => true,
+    ],
+    'salon' => [
+        'controleur' => SalonController::class,
+        'actions'    => ['GET' => 'afficher'],
+        'prive'      => true,
+    ],
+    'salon-fragment' => [
+        'controleur' => SalonController::class,
+        'actions'    => ['GET' => 'fragmentSalon'],
+        'prive'      => true,
+    ],
+    'salon-rejoindre' => [
+        'controleur' => SalonController::class,
+        'actions'    => ['POST' => 'rejoindre'],
+        'prive'      => true,
+    ],
+    'salon-quitter' => [
+        'controleur' => SalonController::class,
+        'actions'    => ['POST' => 'quitter'],
         'prive'      => true,
     ],
 ]);

@@ -27,7 +27,7 @@ final class ProfilController
             }
             $this->rendreProfil($profil);
         } catch (Throwable $erreur) {
-            $this->rendreErreur($erreur);
+            $this->rendreErreur($erreur, 'Votre profil est momentanément indisponible. Réessayez dans quelques instants.');
         }
     }
 
@@ -57,7 +57,7 @@ final class ProfilController
             Session::ajouterMessage('succes', 'Votre mot de passe a été modifié.');
             Router::rediriger('profil');
         } catch (Throwable $erreur) {
-            $this->rendreErreur($erreur);
+            $this->rendreErreur($erreur, 'Le mot de passe n’a pas pu être modifié pour le moment. Réessayez dans quelques instants.');
         }
     }
 
@@ -76,7 +76,7 @@ final class ProfilController
             }
             View::rendre('joueur', ['titre' => $profil['pseudo'], 'profil' => $profil]);
         } catch (Throwable $erreur) {
-            $this->rendreErreur($erreur);
+            $this->rendreErreur($erreur, 'Votre profil est momentanément indisponible. Réessayez dans quelques instants.');
         }
     }
 
@@ -123,10 +123,9 @@ final class ProfilController
         View::rendre('erreur', ['titre' => 'Joueur introuvable', 'message' => 'Ce joueur n’existe pas.'], 404);
     }
 
-    private function rendreErreur(Throwable $erreur): void
+    private function rendreErreur(Throwable $erreur, string $message): void
     {
         error_log(get_class($erreur));
-        View::rendre('erreur', ['titre' => 'Erreur',
-            'message' => 'Le mot de passe n’a pas pu être modifié pour le moment. Réessayez dans quelques instants.'], 500);
+        View::rendre('erreur', ['titre' => 'Erreur', 'message' => $message], 500);
     }
 }

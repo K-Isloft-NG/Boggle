@@ -40,3 +40,26 @@ CREATE TABLE IF NOT EXISTS php_tentatives_connexion (
 
 CREATE INDEX IF NOT EXISTS idx_tentatives_email ON php_tentatives_connexion (email_hmac, date_tentative);
 CREATE INDEX IF NOT EXISTS idx_tentatives_ip    ON php_tentatives_connexion (ip_hmac, date_tentative);
+
+-- Salons d'attente
+CREATE TABLE IF NOT EXISTS php_salons (
+    id            SERIAL PRIMARY KEY,
+    nom           VARCHAR(30) NOT NULL,
+    createur_id   INTEGER     NOT NULL REFERENCES php_utilisateurs(id),
+    statut        VARCHAR(10) NOT NULL DEFAULT 'ouvert' CHECK (statut IN ('ouvert', 'lance', 'ferme')),
+    capacite_max  SMALLINT    NOT NULL DEFAULT 4 CHECK (capacite_max BETWEEN 2 AND 8),
+    date_creation TIMESTAMP   NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS php_salon_membres (
+    salon_id          INTEGER   NOT NULL REFERENCES php_salons(id) ON DELETE CASCADE,
+    utilisateur_id    INTEGER   NOT NULL REFERENCES php_utilisateurs(id),
+    date_arrivee      TIMESTAMP NOT NULL DEFAULT NOW(),
+    derniere_activite TIMESTAMP NOT NULL DEFAULT NOW(),
+    PRIMARY KEY (salon_id, utilisateur_id)
+);
+
+-- Un joueur est dans un seul salon à la fois.
+CREATE UNIQUE INDEX IF NOT EXISTS idx_salon_membres_utilisateur ON php_salon_membres (utilisateur_id);
+CREATE INDEX IF NOT EXISTS idx_salon_membres_activite ON php_salon_membres (derniere_activite);
+CREATE INDEX IF NOT EXISTS idx_salons_statut ON php_salons (statut);

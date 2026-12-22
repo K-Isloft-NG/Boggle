@@ -58,9 +58,16 @@ final class Router
     }
 
     /** Redirection 303 : après un POST, le navigateur rechargera la page suivante en GET. */
-    public static function rediriger(string $page): never
+    public static function rediriger(string $page, array $parametres = []): never
     {
-        header('Location: /?page=' . rawurlencode($page), true, 303);
+        header('Location: ' . self::adresse($page, $parametres), true, 303);
         exit;
+    }
+
+    /** @param array<string|int, string|int> $parametres */
+    public static function adresse(string $page, array $parametres = []): string
+    {
+        $requete = http_build_query($parametres, '', '&', PHP_QUERY_RFC3986);
+        return '/?page=' . rawurlencode($page) . ($requete === '' ? '' : '&' . $requete);
     }
 }
