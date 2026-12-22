@@ -10,25 +10,19 @@ use Boogle\Core\Session;
 use Boogle\Core\View;
 use Boogle\Repository\PartieRepository;
 use Boogle\Service\EnregistrementPartieService;
+use Boogle\Service\HistoriqueService;
 use Boogle\Service\Moteur;
 use Boogle\Service\MoteurException;
 use Boogle\Service\PartieService;
 use InvalidArgumentException;
+use PDOException;
+use Throwable;
 
 /**
- * Partie solo en session et liste de démonstration.
- * Le paramètre etat=vide affiche la démonstration de l'état sans partie.
+ * Partie solo en session et historique du joueur.
  */
 final class PartieController
 {
-    private const PARTIES_DEMO = [
-        ['date' => '09/11/2026', 'adversaires' => 'Marie',         'score' => 12, 'mots' => 5,  'statut' => 'En cours'],
-        ['date' => '08/11/2026', 'adversaires' => 'Marie, Paul',   'score' => 42, 'mots' => 14, 'statut' => 'Terminée'],
-        ['date' => '05/11/2026', 'adversaires' => 'Jean',          'score' => 37, 'mots' => 12, 'statut' => 'Terminée'],
-        ['date' => '02/11/2026', 'adversaires' => 'Marie, Camille', 'score' => 18, 'mots' => 7,  'statut' => 'Abandonnée'],
-        ['date' => '29/10/2026', 'adversaires' => 'Paul',          'score' => 55, 'mots' => 19, 'statut' => 'Terminée'],
-    ];
-
     private const MOTIFS = [
         'trop_court'         => 'trop court',
         'doublon'           => 'déjà proposé',
@@ -53,12 +47,30 @@ final class PartieController
 
     public function liste(): void
     {
-        $etatVide = ($_GET['etat'] ?? '') === 'vide';
+        $idUtilisateur = Session::utilisateurId();
+        $parties = [];
+        $indisponible = false;
+        if ($idUtilisateur === null) {
+            error_log('Historique indisponible : identifiant utilisateur absent.');
+            $indisponible = true;
+        } else {
+            try {
+                $historique = new HistoriqueService(new PartieRepository(Database::connexion()));
+                $parties = $historique->partiesDuJoueur($idUtilisateur);
+            } catch (Throwable $erreur) {
+                // Les détails PostgreSQL peuvent contenir des données de la requête.
+                $message = $erreur instanceof PDOException
+                    ? 'Erreur PostgreSQL (code ' . $erreur->getCode() . ').'
+                    : 'Impossible de charger l’historique.';
+                error_log(get_class($erreur) . ' : ' . $message);
+                $indisponible = true;
+            }
+        }
 
         View::rendre('parties', [
             'titre'    => 'Vos parties',
-            'parties'  => $etatVide ? [] : self::PARTIES_DEMO,
-            'etatVide' => $etatVide,
+            'parties'  => $parties,
+            'indisponible' => $indisponible,
         ]);
     }
 

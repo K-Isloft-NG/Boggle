@@ -25,6 +25,19 @@ final class PartieRepository
         return $identifiant === false ? null : (int) $identifiant;
     }
 
+    /** @return list<array{id_partie: mixed, statut: mixed, date_debut: mixed, score: mixed, rang: mixed, nb_joueurs: mixed, adversaires: mixed, mots_trouves: mixed}> */
+    public function partiesDuJoueur(int $idUtilisateur): array
+    {
+        $requete = $this->pdo->prepare(
+            'SELECT id_partie, statut, date_debut, score, rang, nb_joueurs, adversaires, mots_trouves
+             FROM boggle.parties_du_joueur(:id_utilisateur)'
+        );
+        $requete->bindValue(':id_utilisateur', $idUtilisateur, PDO::PARAM_INT);
+        $requete->execute();
+
+        return $requete->fetchAll(PDO::FETCH_ASSOC);
+    }
+
     public function enregistrer(
         int $idDictionnaire,
         string $statut,

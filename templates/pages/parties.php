@@ -1,25 +1,23 @@
 <?php
 /**
- * @var list<array{date: string, adversaires: string, score: int, mots: int, statut: string}> $parties
- * @var bool $etatVide  vrai pour la démonstration de l'état sans partie
+ * @var list<array{id: int, date: string, adversaires: string, score: int, mots: int, statut: string, classe: string}> $parties
+ * @var bool $indisponible
  */
 
 use Boogle\Core\Csrf;
 
-$classesStatut = ['Terminée' => 'terminee', 'En cours' => 'en-cours', 'Abandonnée' => 'abandonnee'];
 ?>
 <section class="tableau-de-bord">
     <div class="entete-page">
         <div>
             <h1>Vos parties</h1>
-            <?php if ($parties === []): ?>
-                <p class="carte-soustitre">Aucune partie pour l’instant.</p>
-            <?php else: ?>
-                <p class="carte-soustitre"><?= count($parties) ?> parties · données de démonstration ·
-                    <a class="lien" href="/?page=parties&amp;etat=vide">Voir l’état vide</a></p>
+            <?php if (!$indisponible && $parties === []): ?>
+                <p class="carte-soustitre">Aucune partie jouée pour l’instant.</p>
+            <?php elseif (!$indisponible): ?>
+                <p class="carte-soustitre"><?= e(count($parties)) ?> <?= e(count($parties) === 1 ? 'partie' : 'parties') ?></p>
             <?php endif; ?>
         </div>
-        <?php if ($parties !== []): ?>
+        <?php if ($parties !== [] || $indisponible): ?>
             <form method="post" action="/?page=nouvelle-partie">
                 <?= Csrf::champ() ?>
                 <button class="bouton bouton--plein" type="submit">Nouvelle partie</button>
@@ -27,7 +25,11 @@ $classesStatut = ['Terminée' => 'terminee', 'En cours' => 'en-cours', 'Abandonn
         <?php endif; ?>
     </div>
 
-    <?php if ($parties === []): ?>
+    <?php if ($indisponible): ?>
+        <div class="carte">
+            <p>L’historique est momentanément indisponible. Réessayez dans quelques instants.</p>
+        </div>
+    <?php elseif ($parties === []): ?>
         <div class="carte etat-vide">
             <div class="grille grille--vide" aria-hidden="true">
                 <?php for ($i = 0; $i < 16; $i++): ?><span class="de"></span><?php endfor; ?>
@@ -38,10 +40,6 @@ $classesStatut = ['Terminée' => 'terminee', 'En cours' => 'en-cours', 'Abandonn
                 <?= Csrf::champ() ?>
                 <button class="bouton bouton--plein" type="submit">Nouvelle partie</button>
             </form>
-            <?php if ($etatVide): ?>
-                <p class="etat-vide-note">Démonstration : le lancement de partie sera disponible avec le moteur de jeu.
-                    <a class="lien" href="/?page=parties">Retour à la liste d’exemple</a></p>
-            <?php endif; ?>
         </div>
     <?php else: ?>
         <div class="carte carte--tableau">
@@ -63,7 +61,7 @@ $classesStatut = ['Terminée' => 'terminee', 'En cours' => 'en-cours', 'Abandonn
                             <td><?= e($partie['adversaires']) ?></td>
                             <td class="nombre mono"><?= e($partie['score']) ?></td>
                             <td class="nombre mono"><?= e($partie['mots']) ?></td>
-                            <td><span class="statut statut--<?= e($classesStatut[$partie['statut']] ?? 'terminee') ?>"><?= e($partie['statut']) ?></span></td>
+                            <td><span class="statut statut--<?= e($partie['classe']) ?>"><?= e($partie['statut']) ?></span></td>
                         </tr>
                     <?php endforeach; ?>
                 </tbody>

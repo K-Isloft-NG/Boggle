@@ -45,6 +45,9 @@ final class ReglesJeu
     /** Statut d'une partie abandonnée. */
     public const STATUT_ANNULEE = 'annulee';
 
+    /** Fuseau utilisé pour afficher les dates des parties. */
+    public const FUSEAU_AFFICHAGE = 'Europe/Paris';
+
     /**
      * Lettres accentuées ramenées à A-Z, comme le fait le module Java pour le dictionnaire
      * (marques diacritiques retirées, ligatures Œ et Æ développées).
