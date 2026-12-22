@@ -7,6 +7,7 @@ use Boogle\Controller\AccueilController;
 use Boogle\Controller\AuthController;
 use Boogle\Controller\MotDePasseController;
 use Boogle\Controller\PartieController;
+use Boogle\Controller\ProfilController;
 use Boogle\Controller\ReglesController;
 use Boogle\Core\Router;
 
@@ -50,6 +51,21 @@ $routeur = new Router([
     'parties' => [
         'controleur' => PartieController::class,
         'actions'    => ['GET' => 'liste'],
+        'prive'      => true,
+    ],
+    'profil' => [
+        'controleur' => ProfilController::class,
+        'actions'    => ['GET' => 'afficher'],
+        'prive'      => true,
+    ],
+    'profil-mot-de-passe' => [
+        'controleur' => ProfilController::class,
+        'actions'    => ['POST' => 'changerMotDePasse'],
+        'prive'      => true,
+    ],
+    'joueur' => [
+        'controleur' => ProfilController::class,
+        'actions'    => ['GET' => 'afficherPublic'],
         'prive'      => true,
     ],
     'nouvelle-partie' => [

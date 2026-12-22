@@ -31,6 +31,7 @@ use Boogle\Core\Session;
             <nav class="entete-nav" aria-label="Navigation principale">
                 <a class="lien" href="/?page=comment-jouer">Comment jouer</a>
                 <?php if (Session::estConnecte()): ?>
+                    <a class="lien" href="/?page=profil">Mon profil</a>
                     <div class="session">
                         <span class="session-texte">Connecté : <strong><?= e(Session::pseudo()) ?></strong></span>
                         <form method="post" action="/?page=deconnexion">
@@ -58,6 +59,7 @@ use Boogle\Core\Session;
                 <a class="lien" href="/">Accueil</a>
                 <a class="lien" href="/?page=comment-jouer">Comment jouer</a>
                 <?php if (Session::estConnecte()): ?>
+                    <a class="lien" href="/?page=profil">Mon profil</a>
                     <a class="lien" href="/?page=parties">Mes parties</a>
                 <?php else: ?>
                     <a class="lien" href="/?page=inscription">Créer un compte</a>

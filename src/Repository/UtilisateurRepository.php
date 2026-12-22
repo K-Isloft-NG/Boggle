@@ -96,4 +96,26 @@ final class UtilisateurRepository
         $requete = $this->pdo->prepare('UPDATE php_utilisateurs SET mot_de_passe_hash = :hash WHERE id = :id');
         $requete->execute([':hash' => $motDePasseHash, ':id' => $id]);
     }
+
+    public function profilParId(int $id): ?array
+    {
+        $requete = $this->pdo->prepare(
+            'SELECT id, pseudo, email, date_creation FROM php_utilisateurs WHERE id = :id AND est_actif = TRUE'
+        );
+        $requete->execute([':id' => $id]);
+        $ligne = $requete->fetch(PDO::FETCH_ASSOC);
+
+        return $ligne === false ? null : $ligne;
+    }
+
+    public function profilPublicParPseudo(string $pseudo): ?array
+    {
+        $requete = $this->pdo->prepare(
+            'SELECT pseudo, date_creation FROM php_utilisateurs WHERE LOWER(pseudo) = LOWER(:pseudo) AND est_actif = TRUE'
+        );
+        $requete->execute([':pseudo' => $pseudo]);
+        $ligne = $requete->fetch(PDO::FETCH_ASSOC);
+
+        return $ligne === false ? null : $ligne;
+    }
 }

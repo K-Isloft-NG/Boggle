@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace Boogle\Controller;
 
 use Boogle\Core\Database;
+use Boogle\Core\Requete;
 use Boogle\Core\Router;
 use Boogle\Core\Session;
 use Boogle\Core\View;
@@ -52,7 +53,7 @@ final class AuthController
         $email = $this->champ('email');
 
         try {
-            $utilisateur = $this->auth()->connecter($email, $this->champ('mot_de_passe'), $this->adresseIp());
+            $utilisateur = $this->auth()->connecter($email, $this->champ('mot_de_passe'), Requete::adresseIp());
         } catch (ConnexionVerrouilleeException) {
             AccueilController::rendre([
                 'erreurConnexion' => 'Trop de tentatives échouées. Réessayez dans quelques minutes.',
@@ -115,21 +116,4 @@ final class AuthController
         return is_string($valeur) ? $valeur : '';
     }
 
-    /**
-     * Adresse IP du visiteur. Derrière le proxy de Render, on prend la dernière adresse de
-     * X-Forwarded-For : c'est celle ajoutée par le proxy, le visiteur ne peut pas la falsifier.
-     */
-    private function adresseIp(): string
-    {
-        $transmise = $_SERVER['HTTP_X_FORWARDED_FOR'] ?? '';
-        if (is_string($transmise) && $transmise !== '') {
-            $adresses = array_map('trim', explode(',', $transmise));
-            $derniere = end($adresses);
-            if ($derniere !== false && filter_var($derniere, FILTER_VALIDATE_IP) !== false) {
-                return $derniere;
-            }
-        }
-
-        return (string) ($_SERVER['REMOTE_ADDR'] ?? '0.0.0.0');
-    }
 }
