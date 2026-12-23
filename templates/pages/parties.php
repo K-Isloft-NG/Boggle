@@ -11,6 +11,9 @@ use Boogle\Core\Csrf;
     <div class="entete-page">
         <div>
             <h1>Vos parties</h1>
+            <?php if ($exemples ?? false): ?>
+                <p class="carte-soustitre">Exemples fictifs : vos vraies parties apparaîtront ici avec le jeu.</p>
+            <?php endif; ?>
             <?php if (!$indisponible && $parties === []): ?>
                 <p class="carte-soustitre">Aucune partie jouée pour l’instant.</p>
             <?php elseif (!$indisponible): ?>
@@ -18,10 +21,14 @@ use Boogle\Core\Csrf;
             <?php endif; ?>
         </div>
         <?php if ($parties !== [] || $indisponible): ?>
+            <?php if (getenv('JEU_ACTIVE') === '1'): ?>
             <form method="post" action="/?page=nouvelle-partie">
                 <?= Csrf::champ() ?>
                 <button class="bouton bouton--plein" type="submit">Nouvelle partie</button>
             </form>
+            <?php else: ?>
+                <a class="bouton bouton--plein" href="/?page=grille-en-preparation">Nouvelle partie</a>
+            <?php endif; ?>
         <?php endif; ?>
     </div>
 
@@ -36,10 +43,14 @@ use Boogle\Core\Csrf;
             </div>
             <h2>Votre grille vous attend</h2>
             <p>Lancez votre première partie : 16 lettres, trois minutes, autant de mots que possible. Elle apparaîtra ici.</p>
+            <?php if (getenv('JEU_ACTIVE') === '1'): ?>
             <form method="post" action="/?page=nouvelle-partie">
                 <?= Csrf::champ() ?>
                 <button class="bouton bouton--plein" type="submit">Nouvelle partie</button>
             </form>
+            <?php else: ?>
+                <a class="bouton bouton--plein" href="/?page=grille-en-preparation">Nouvelle partie</a>
+            <?php endif; ?>
         </div>
     <?php else: ?>
         <div class="carte carte--tableau">

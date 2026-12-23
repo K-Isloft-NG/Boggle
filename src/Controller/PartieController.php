@@ -10,6 +10,7 @@ use Boogle\Core\Session;
 use Boogle\Core\View;
 use Boogle\Repository\PartieRepository;
 use Boogle\Service\EnregistrementPartieService;
+use Boogle\Service\ExemplesParties;
 use Boogle\Service\HistoriqueService;
 use Boogle\Service\Moteur;
 use Boogle\Service\MoteurException;
@@ -47,6 +48,15 @@ final class PartieController
 
     public function liste(): void
     {
+        if (!Config::jeuActif()) {
+            View::rendre('parties', [
+                'titre' => 'Vos parties',
+                'parties' => ExemplesParties::liste(),
+                'indisponible' => false,
+                'exemples' => true,
+            ]);
+            return;
+        }
         $idUtilisateur = Session::utilisateurId();
         $parties = [];
         $indisponible = false;

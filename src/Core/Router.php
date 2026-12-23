@@ -15,7 +15,7 @@ final class Router
     private readonly ?Closure $controleCompte;
 
     /**
-     * @param array<string, array{controleur: class-string, actions: array<string, string>, prive: bool}> $routes
+     * @param array<string, array{controleur: class-string, actions: array<string, string>, prive: bool, jeu?: bool}> $routes
      *        actions : méthode HTTP => méthode du contrôleur
      */
     public function __construct(private readonly array $routes, ?callable $controleCompte = null)
@@ -38,10 +38,15 @@ final class Router
         }
     }
 
+    public function routeDisponible(array $route): bool
+    {
+        return !($route['jeu'] ?? false) || Config::jeuActif();
+    }
+
     public function repartir(): void
     {
         $page = $_GET['page'] ?? 'accueil';
-        if (!is_string($page) || !isset($this->routes[$page])) {
+        if (!is_string($page) || !isset($this->routes[$page]) || !$this->routeDisponible($this->routes[$page])) {
             View::rendre('erreur', [
                 'titre'   => 'Page introuvable',
                 'message' => 'Cette page n’existe pas.',

@@ -58,6 +58,12 @@ final class Config
         throw new RuntimeException('Configuration manquante : ' . $cle);
     }
 
+    /** Indique si le jeu et les salons sont activés. */
+    public static function jeuActif(): bool
+    {
+        return self::obtenir('JEU_ACTIVE', '0') === '1';
+    }
+
     /** @param list<string> $cles */
     public static function exiger(array $cles): void
     {
