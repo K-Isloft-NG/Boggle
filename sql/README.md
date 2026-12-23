@@ -11,7 +11,9 @@ Ce dossier contient la base de données de la plateforme Boggle : le schéma `bo
 | `boggle.partie` | Une partie, avec tout son déroulement dans la colonne JSONB `donnees` |
 | `boggle.participation` | Lien entre une partie et ses joueurs (clés étrangères) |
 
-Fonctions appelées par le serveur PHP :
+`01_schema.sql` crée aussi les autres tables du serveur PHP (réinitialisation du mot de passe, tentatives de connexion, salons d'attente et discussion). Elles appartiennent au module Dev Web et ne sont pas décrites ici.
+
+Fonctions mises à disposition du serveur PHP (il appelle `enregistrer_partie` et `parties_du_joueur`) :
 
 | Fonction | Rôle |
 |---|---|

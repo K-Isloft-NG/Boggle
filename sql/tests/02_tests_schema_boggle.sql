@@ -1,5 +1,5 @@
 -- =============================================================================
--- SAÉ Boggle · Module L2 · Étape 2 : tests des contraintes du DDL
+-- SAÉ Boggle · Module L2 · Tests des contraintes du DDL
 --
 -- Principe : chaque test tente une opération interdite à l'intérieur d'un
 -- SAVEPOINT. L'erreur est attendue : on revient au SAVEPOINT et on passe au

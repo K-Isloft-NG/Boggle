@@ -62,7 +62,7 @@ Règle : la base ne devine rien. Si le score d'un joueur diffère de la somme de
 4. Si la partie s'arrête avant la fin (joueur parti, partie annulée), le PHP appelle quand même enregistrer_partie avec le statut correspondant et le JSON partiel déjà construit, pour garder la trace de la partie.
 5. L'affichage de la partie terminée, le classement et le tableau de bord passent par les fonctions d'affichage ci-dessus.
 
-## 5. Points à trancher avant l'intégration
+## 5. Décisions prises pour l'intégration
 
 1. Tranché le 19/11/2026 (Journal des décisions, module Global) : barème calculé par l'exécutable score du moteur C, selon la longueur du mot en lettres : 3 ou 4 lettres 1 point, 5 lettres 2, 6 lettres 3, 7 lettres 5, 8 et plus 11, moins de 3 lettres 0. La base stocke les points et vérifie la somme, elle ne les calcule pas. Les points de la base de test sont illustratifs.
 2. Tranché le 12/11/2026 : la ligne boggle.dictionnaire est insérée par le module Java. Le script de test du SQL (id 9001 et 9002) reste réservé aux tests.

@@ -138,7 +138,7 @@ Les parties non terminées sont aussi enregistrées, pour garder la trace de tou
 
 ## 3. Le schéma `boggle`
 
-Fichier : `sql/02_schema_boggle.sql` (précédé de `sql/01_schema.sql`, qui crée la table `php_utilisateurs` du serveur PHP).
+Fichier : `sql/02_schema_boggle.sql` (précédé de `sql/01_schema.sql`, qui crée les tables du serveur PHP, dont `php_utilisateurs`).
 
 ### 3.1 Choix généraux
 
@@ -580,7 +580,7 @@ Le test 04 doit être lancé sans le jeu de volume, et la mesure des index sans 
 - Le calcul du score n'est pas dans la base. Le barème est appliqué par l'exécutable `score` du moteur C (3 ou 4 lettres 1 point, 5 lettres 2, 6 lettres 3, 7 lettres 5, 8 et plus 11, moins de 3 lettres 0). Les points du jeu de test sont illustratifs.
 - Les scripts d'index et de fonctions ont été exécutés sur la base hébergée (Neon) par l'étudiant : d'abord sur une branche de développement avec le jeu de test, puis sur la branche de production, sans aucun jeu de test ni de volume. La production contient le schéma, les 5 index, les 5 fonctions, le dictionnaire français (1 551 367 mots, fourni par le module Java) et les parties enregistrées par le serveur PHP.
 - L'intégration suit le contrat d'interface (`CONTRAT_INTERFACE_L2.md`). Le serveur PHP enregistre ses parties par `enregistrer_partie`. Test du 16/12/2026 en production : partie jouée sur le site avec quatre mots acceptés (score 4), des mots refusés (absents de la grille, trop court) ; la base renvoie le même score et le même nombre de mots que la page de résultat, et les 11 contrôles de `controler_partie` sont à 0. L'historique de chaque compte est disponible par `parties_du_joueur`. Depuis le 22/12/2026, la page « Mes parties » du site appelle cette fonction avec l'identifiant pris dans la session, et non dans l'adresse ; testé en production sur deux comptes (quatre parties pour `karl-test`, aucune pour l'autre compte, paramètre d'adresse ignoré).
-- Les salons d'attente et la discussion entre joueurs ne sont pas dans ce rendu : ils font partie du travail de groupe. Leur conception est déjà fixée : le serveur interroge la base toutes les 2 secondes, la base renvoie seulement les messages postérieurs à un identifiant donné et l'état d'un salon en une requête légère.
+- Les salons d'attente et la discussion entre joueurs relèvent du module Dev Web : leurs tables (`php_salons`, `php_salon_membres`, `php_salon_messages`) sont créées par `sql/01_schema.sql` et ne font pas partie du modèle de ce module. Le serveur interroge la base toutes les 2 secondes ; la base renvoie seulement les messages postérieurs à un identifiant donné et l'état d'un salon en une requête légère.
 - Le coût en écriture des index retenus seuls n'a pas été mesuré séparément (partie 6.8).
 
 ---
