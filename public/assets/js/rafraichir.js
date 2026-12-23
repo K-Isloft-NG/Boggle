@@ -7,6 +7,8 @@ for (const conteneur of document.querySelectorAll('[data-rafraichir]')) {
         parent = parent.parentElement;
     }
     const indicateur = (parent || document).querySelector('[data-indicateur]');
+    const defilerEnBas = conteneur.getAttribute('data-defilement') === 'bas';
+    if (defilerEnBas) conteneur.scrollTop = conteneur.scrollHeight;
     let delai = intervalle;
     let prochain;
     let dernierTexte = null;
@@ -37,8 +39,10 @@ for (const conteneur of document.querySelectorAll('[data-rafraichir]')) {
                 const identique = initial && initial.childNodes.length === conteneur.childNodes.length
                     && Array.from(initial.childNodes).every((noeud, i) => noeud.isEqualNode(conteneur.childNodes[i]));
                 if (!identique) {
+                    const enBas = defilerEnBas && conteneur.scrollHeight - conteneur.scrollTop - conteneur.clientHeight < 24;
                     // Le fragment provient du serveur et les données de joueurs y sont échappées.
                     conteneur.innerHTML = texte;
+                    if (enBas) conteneur.scrollTop = conteneur.scrollHeight;
                 }
                 dernierTexte = texte;
             }

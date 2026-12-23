@@ -5,6 +5,7 @@ require __DIR__ . '/../src/bootstrap.php';
 
 use Boogle\Controller\AccueilController;
 use Boogle\Controller\AuthController;
+use Boogle\Controller\DiscussionController;
 use Boogle\Controller\MotDePasseController;
 use Boogle\Controller\PartieController;
 use Boogle\Controller\ProfilController;
@@ -122,6 +123,16 @@ $routeur = new Router([
     'salon-quitter' => [
         'controleur' => SalonController::class,
         'actions'    => ['POST' => 'quitter'],
+        'prive'      => true,
+    ],
+    'salon-messages' => [
+        'controleur' => DiscussionController::class,
+        'actions'    => ['GET' => 'fragment'],
+        'prive'      => true,
+    ],
+    'salon-message-envoyer' => [
+        'controleur' => DiscussionController::class,
+        'actions'    => ['POST' => 'envoyer'],
         'prive'      => true,
     ],
 ]);

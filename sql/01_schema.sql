@@ -63,3 +63,15 @@ CREATE TABLE IF NOT EXISTS php_salon_membres (
 CREATE UNIQUE INDEX IF NOT EXISTS idx_salon_membres_utilisateur ON php_salon_membres (utilisateur_id);
 CREATE INDEX IF NOT EXISTS idx_salon_membres_activite ON php_salon_membres (derniere_activite);
 CREATE INDEX IF NOT EXISTS idx_salons_statut ON php_salons (statut);
+
+-- Discussion des salons
+CREATE TABLE IF NOT EXISTS php_salon_messages (
+    id             SERIAL PRIMARY KEY,
+    salon_id       INTEGER      NOT NULL REFERENCES php_salons(id) ON DELETE CASCADE,
+    utilisateur_id INTEGER      NOT NULL REFERENCES php_utilisateurs(id),
+    contenu        VARCHAR(300) NOT NULL CHECK (char_length(btrim(contenu)) >= 1),
+    date_envoi     TIMESTAMP    NOT NULL DEFAULT (NOW() AT TIME ZONE 'UTC')
+);
+
+CREATE INDEX IF NOT EXISTS idx_salon_messages_salon ON php_salon_messages (salon_id, id);
+CREATE INDEX IF NOT EXISTS idx_salon_messages_auteur ON php_salon_messages (utilisateur_id, date_envoi);
