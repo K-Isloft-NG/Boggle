@@ -92,6 +92,21 @@ final class SalonRepository
         );
     }
 
+    public function retirerDeTousLesSalons(int $utilisateurId): void
+    {
+        $this->preparer('DELETE FROM php_salon_membres WHERE utilisateur_id = :joueur', ['joueur' => $utilisateurId]);
+    }
+
+    // Les membres et les messages sont supprimés avec le salon grâce à ON DELETE CASCADE.
+    public function supprimerSalonsFermes(int $jours): int
+    {
+        $requete = $this->preparer(
+            'DELETE FROM php_salons WHERE statut = \'ferme\' AND date_creation < NOW() - CAST(:jours AS integer) * INTERVAL \'1 day\'',
+            ['jours' => $jours]
+        );
+        return $requete->rowCount();
+    }
+
     public function retirerMembre(int $salonId, int $utilisateurId): bool
     {
         $requete = $this->preparer(

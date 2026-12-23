@@ -13,6 +13,8 @@ use Boogle\Controller\ProfilController;
 use Boogle\Controller\ReglesController;
 use Boogle\Controller\SalonController;
 use Boogle\Core\Router;
+use Boogle\Core\Database;
+use Boogle\Repository\UtilisateurRepository;
 
 // Liste blanche des pages : toute valeur de ?page= absente de ce tableau renvoie une erreur 404.
 $routeur = new Router([
@@ -74,6 +76,16 @@ $routeur = new Router([
     'profil-mot-de-passe' => [
         'controleur' => ProfilController::class,
         'actions'    => ['POST' => 'changerMotDePasse'],
+        'prive'      => true,
+    ],
+    'profil-export' => [
+        'controleur' => ProfilController::class,
+        'actions'    => ['GET' => 'exporter'],
+        'prive'      => true,
+    ],
+    'profil-supprimer' => [
+        'controleur' => ProfilController::class,
+        'actions'    => ['POST' => 'supprimerCompte'],
         'prive'      => true,
     ],
     'joueur' => [
@@ -146,6 +158,6 @@ $routeur = new Router([
         'actions'    => ['POST' => 'envoyer'],
         'prive'      => true,
     ],
-]);
+], static fn (int $id): bool => (new UtilisateurRepository(Database::connexion()))->estActif($id));
 
 $routeur->repartir();

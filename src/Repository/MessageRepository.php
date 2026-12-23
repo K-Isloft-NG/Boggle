@@ -20,6 +20,22 @@ final class MessageRepository
         );
     }
 
+    public function supprimerPourUtilisateur(int $utilisateurId): void
+    {
+        $this->preparer('DELETE FROM php_salon_messages WHERE utilisateur_id = :joueur', ['joueur' => $utilisateurId]);
+    }
+
+    public function duJoueur(int $utilisateurId): array
+    {
+        $requete = $this->preparer(
+            'SELECT m.salon_id, s.nom AS salon, m.contenu, m.date_envoi
+             FROM php_salon_messages m JOIN php_salons s ON s.id = m.salon_id
+             WHERE m.utilisateur_id = :joueur ORDER BY m.id',
+            ['joueur' => $utilisateurId]
+        );
+        return $requete->fetchAll(PDO::FETCH_ASSOC);
+    }
+
     public function recents(int $salonId, int $limite): array
     {
         $requete = $this->preparer(

@@ -12,6 +12,7 @@ final class SalonService
 {
     private const CAPACITE = 4;
     private const PRESENCE_SECONDES = 60;
+    private const CONSERVATION_JOURS = 30;
     private const LIMITE = 50;
     private const MOTIF_NOM = "/^[\p{L}\p{N} '’_-]{3,30}$/uD";
     private const DEJA_MEMBRE = 'Vous êtes déjà dans un salon. Quittez-le avant d’en créer ou d’en rejoindre un autre.';
@@ -26,6 +27,7 @@ final class SalonService
         $this->transaction(function (): void {
             $this->depot->supprimerInactifs(self::PRESENCE_SECONDES);
             $this->depot->fermerSalonsVides();
+            $this->depot->supprimerSalonsFermes(self::CONSERVATION_JOURS);
             $this->depot->transfererCreateursAbsents();
         });
     }

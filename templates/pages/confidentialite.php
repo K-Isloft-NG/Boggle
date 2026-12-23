@@ -21,7 +21,7 @@
     <h2>Durées de conservation</h2>
     <ul>
         <li><strong>Compte</strong> (pseudo, adresse e-mail, mot de passe haché) : jusqu’à la suppression du compte, et au plus tard le 31 août 2027.</li>
-        <li><strong>Parties</strong> : tant que le compte existe. Après la suppression du compte, elles ne sont plus rattachées à une personne.</li>
+        <li><strong>Parties</strong> : tant que le compte existe. Après la suppression du compte, elles restent sans votre pseudo ni votre adresse e-mail, sous le nom « Ancien joueur ».</li>
         <li><strong>Messages de discussion</strong> : les salons fermés de plus de 30 jours sont supprimés avec leurs messages.</li>
         <li><strong>Traces de connexion</strong> : 1 heure, puis suppression lors de la tentative de connexion suivante.</li>
         <li><strong>Lien de réinitialisation du mot de passe</strong> : valable 30 minutes, utilisable une seule fois.</li>

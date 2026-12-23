@@ -8,11 +8,16 @@ use Boogle\Core\Requete;
 use Boogle\Core\Router;
 use Boogle\Core\Session;
 use Boogle\Core\View;
+use Boogle\Repository\MessageRepository;
+use Boogle\Repository\PartieRepository;
 use Boogle\Repository\ReinitialisationRepository;
+use Boogle\Repository\SalonRepository;
 use Boogle\Repository\TentativeConnexionRepository;
 use Boogle\Repository\UtilisateurRepository;
 use Boogle\Service\AuthService;
 use Boogle\Service\ConnexionVerrouilleeException;
+use Boogle\Service\DonneesPersonnellesService;
+use Boogle\Service\HistoriqueService;
 use Boogle\Service\ProfilService;
 use Throwable;
 
@@ -61,6 +66,51 @@ final class ProfilController
         }
     }
 
+    public function exporter(): void
+    {
+        try {
+            $donnees = $this->donneesPersonnelles()->exporter($this->identifiant());
+            $json = json_encode($donnees, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
+            header('Content-Type: application/json; charset=utf-8');
+            header('Content-Disposition: attachment; filename="boggle-mes-donnees.json"');
+            header('Cache-Control: no-store');
+            echo $json;
+        } catch (Throwable $erreur) {
+            $this->rendreErreur($erreur, 'Vos données sont momentanément indisponibles. Réessayez dans quelques instants.');
+        }
+    }
+
+    public function supprimerCompte(): void
+    {
+        try {
+            $id = $this->identifiant();
+            $profil = $this->service()->consulter($id);
+            if ($profil === null) {
+                $this->sessionTerminee();
+            }
+            if (($_POST['confirmer'] ?? null) !== '1') {
+                $this->rendreProfil($profil, ['suppression' => 'Cochez la case pour confirmer la suppression définitive.'], null, 422);
+                return;
+            }
+            try {
+                $erreurs = $this->donneesPersonnelles()->supprimer($id, $this->champ('mot_de_passe_suppression'), Requete::adresseIp());
+            } catch (ConnexionVerrouilleeException) {
+                $this->rendreProfil($profil, [], 'Trop de tentatives échouées. Réessayez dans quelques minutes.', 429);
+                return;
+            }
+            if ($erreurs !== []) {
+                $this->rendreProfil($profil, $erreurs, null, 422);
+                return;
+            }
+            Session::deconnecter();
+            Session::demarrer();
+            Session::ajouterMessage('succes', 'Votre compte a été supprimé. Vos données personnelles ont été effacées.');
+            Router::rediriger('accueil');
+        } catch (Throwable $erreur) {
+            $this->rendreErreur($erreur, 'Vos données sont momentanément indisponibles. Réessayez dans quelques instants.');
+        }
+    }
+
     public function afficherPublic(): void
     {
         $pseudo = $_GET['pseudo'] ?? null;
@@ -87,6 +137,17 @@ final class ProfilController
 
         return new ProfilService($pdo, $utilisateurs, new ReinitialisationRepository($pdo),
             new AuthService($utilisateurs, new TentativeConnexionRepository($pdo)));
+    }
+
+    private function donneesPersonnelles(): DonneesPersonnellesService
+    {
+        $pdo = Database::connexion();
+        $utilisateurs = new UtilisateurRepository($pdo);
+        return new DonneesPersonnellesService(
+            $pdo, $utilisateurs, new MessageRepository($pdo), new SalonRepository($pdo),
+            new ReinitialisationRepository($pdo), new HistoriqueService(new PartieRepository($pdo)),
+            new AuthService($utilisateurs, new TentativeConnexionRepository($pdo))
+        );
     }
 
     private function identifiant(): int

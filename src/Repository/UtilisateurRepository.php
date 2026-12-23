@@ -91,10 +91,31 @@ final class UtilisateurRepository
         );
     }
 
+    public function anonymiser(int $id, string $hash): void
+    {
+        $requete = $this->pdo->prepare(
+            'UPDATE php_utilisateurs SET pseudo = :pseudo, email = :email, mot_de_passe_hash = :hash, est_actif = FALSE WHERE id = :id'
+        );
+        $requete->execute([
+            ':pseudo' => 'Ancien joueur ' . $id,
+            ':email' => 'supprime-' . $id . '@boggle.invalid',
+            ':hash' => $hash,
+            ':id' => $id,
+        ]);
+    }
+
     public function changerMotDePasse(int $id, string $motDePasseHash): void
     {
         $requete = $this->pdo->prepare('UPDATE php_utilisateurs SET mot_de_passe_hash = :hash WHERE id = :id');
         $requete->execute([':hash' => $motDePasseHash, ':id' => $id]);
+    }
+
+    /** Vérifie qu'un compte existe et reste actif. */
+    public function estActif(int $id): bool
+    {
+        $requete = $this->pdo->prepare('SELECT 1 FROM php_utilisateurs WHERE id = :id AND est_actif = TRUE');
+        $requete->execute([':id' => $id]);
+        return $requete->fetchColumn() !== false;
     }
 
     public function profilParId(int $id): ?array

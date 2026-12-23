@@ -47,4 +47,24 @@ use Boogle\Core\Csrf;
         </div>
         <button class="bouton bouton--plein" type="submit">Enregistrer</button>
     </form>
+    <h2>Mes données</h2>
+    <p>Vous pouvez télécharger vos données (compte, parties, messages) dans un fichier JSON.</p>
+    <a class="bouton bouton--secondaire" href="/?page=profil-export">Télécharger mes données</a>
+    <h2>Supprimer mon compte</h2>
+    <p>La suppression est définitive. Votre pseudo, votre adresse e-mail et vos messages sont effacés ; vos parties restent, sans votre pseudo ni votre adresse e-mail, sous le nom « Ancien joueur ».</p>
+    <form method="post" action="/?page=profil-supprimer">
+        <?= Csrf::champ() ?>
+        <div class="champ">
+            <label for="profil-suppression">Mot de passe actuel</label>
+            <input type="password" id="profil-suppression" name="mot_de_passe_suppression" autocomplete="current-password" required
+                   <?= isset($erreurs['suppression']) ? 'aria-invalid="true" aria-describedby="erreur-profil-suppression"' : '' ?>>
+            <?php if (isset($erreurs['suppression'])): ?>
+                <p class="champ-erreur" id="erreur-profil-suppression"><?= e($erreurs['suppression']) ?></p>
+            <?php endif; ?>
+        </div>
+        <div class="champ">
+            <label><input type="checkbox" name="confirmer" value="1" required> Je comprends que cette suppression est définitive.</label>
+        </div>
+        <button class="bouton bouton--secondaire" type="submit">Supprimer mon compte</button>
+    </form>
 </section>
