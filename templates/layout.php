@@ -67,6 +67,8 @@ use Boogle\Core\Session;
                     <a class="lien" href="/?page=inscription">Créer un compte</a>
                     <a class="lien" href="/?page=mot-de-passe-oublie">Mot de passe oublié</a>
                 <?php endif; ?>
+                <a class="lien" href="/?page=confidentialite">Confidentialité</a>
+                <a class="lien" href="/?page=mentions-legales">Mentions légales</a>
             </nav>
         </div>
     </footer>

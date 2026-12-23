@@ -63,6 +63,7 @@ $aria = static function (string $champ, string $idErreur, string $aide = '') use
             <?php endif; ?>
         </div>
 
+        <p class="aide">Vos données (pseudo, adresse e-mail, mot de passe haché) servent uniquement à gérer votre compte et à jouer. <a class="lien" href="/?page=confidentialite">Données personnelles et vos droits</a></p>
         <button class="bouton bouton--plein" type="submit">Créer mon compte</button>
     </form>
 

@@ -6,6 +6,7 @@ require __DIR__ . '/../src/bootstrap.php';
 use Boogle\Controller\AccueilController;
 use Boogle\Controller\AuthController;
 use Boogle\Controller\DiscussionController;
+use Boogle\Controller\InformationController;
 use Boogle\Controller\MotDePasseController;
 use Boogle\Controller\PartieController;
 use Boogle\Controller\ProfilController;
@@ -23,6 +24,16 @@ $routeur = new Router([
     'comment-jouer' => [
         'controleur' => ReglesController::class,
         'actions'    => ['GET' => 'afficher'],
+        'prive'      => false,
+    ],
+    'confidentialite' => [
+        'controleur' => InformationController::class,
+        'actions'    => ['GET' => 'confidentialite'],
+        'prive'      => false,
+    ],
+    'mentions-legales' => [
+        'controleur' => InformationController::class,
+        'actions'    => ['GET' => 'mentionsLegales'],
         'prive'      => false,
     ],
     'connexion' => [
