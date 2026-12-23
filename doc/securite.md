@@ -1,35 +1,38 @@
 # Note de sécurité : module PHP-Web de Boggle
 
-Périmètre : site PHP (comptes, connexion, récupération de mot de passe, pages privées). Le moteur C, les dictionnaires Java et le chat ne sont pas encore branchés.
+Périmètre : site PHP (comptes, connexion, récupération de mot de passe, profil, historique, parties contre le moteur C, salons d'attente, discussion), hébergé sur Render avec PostgreSQL sur Neon.
 
-## Points intégrés
+## Protections en place
 
 | Risque | Protection en place |
 | --- | --- |
-| Injection SQL | Requêtes PDO préparées, sans émulation (`ATTR_EMULATE_PREPARES` désactivé) |
-| XSS | Échappement systématique des sorties avec `e()`, politique CSP `default-src 'self'`, polices hébergées localement |
-| CSRF | Jeton aléatoire lié à la session, vérifié de façon centralisée sur chaque requête POST |
-| Session | Mode strict, cookies uniquement, `HttpOnly`, `SameSite=Lax`, `Secure` en HTTPS, identifiant régénéré à la connexion |
-| Mots de passe | `password_hash` (bcrypt) et `password_verify`, longueur de 12 à 72 caractères |
-| Énumération de comptes | Message d'erreur unique à la connexion, vérification factice si le compte n'existe pas, message identique au reset |
-| Brute force | 5 échecs par adresse e-mail et 20 par IP sur 15 minutes (réponse 429) |
-| Données personnelles | E-mail et IP des tentatives conservés uniquement sous forme d'empreinte HMAC-SHA256, purgés après 1 heure |
-| Récupération de compte | Jeton aléatoire de 32 octets, seul son hachage SHA-256 est stocké, validité 30 minutes, usage unique, un seul jeton actif par compte |
-| Accès aux pages | Routage par liste blanche (page, méthode HTTP, accès privé ou public), aucune inclusion de fichier dérivée de l'entrée |
-| Secrets | Variables d'environnement uniquement, l'application refuse de démarrer s'il en manque, `.env.local` ignoré par Git |
-| Erreurs | Affichage désactivé, journalisation côté serveur sans mot de passe ni clé |
-| En-têtes | `X-Frame-Options`, `X-Content-Type-Options: nosniff`, `Referrer-Policy` |
+| Injection SQL | Requêtes préparées PDO sans émulation (`ATTR_EMULATE_PREPARES` désactivé). Aucune saisie concaténée dans du SQL. |
+| XSS | Échappement des sorties avec `e()`, y compris dans les fragments HTML des salons et de la discussion produits côté serveur. Politique CSP `default-src 'self'` : aucun script ni style en ligne, JavaScript dans des fichiers dédiés, polices hébergées localement. |
+| CSRF | Jeton aléatoire lié à la session, vérifié de façon centralisée pour toute requête POST. |
+| Sessions | Mode strict, cookies uniquement, `HttpOnly`, `SameSite=Lax`, `Secure` en HTTPS, identifiant régénéré à la connexion. |
+| Mots de passe | `password_hash` (bcrypt) et `password_verify`, 12 caractères au minimum et 72 octets au maximum (limite de bcrypt, algorithme de `PASSWORD_DEFAULT`). Le changement de mot de passe exige l'ancien. |
+| Énumération de comptes | Message d'erreur unique à la connexion, vérification factice si le compte n'existe pas, message identique à la réinitialisation quel que soit le résultat. |
+| Force brute | 5 échecs par adresse e-mail et 20 par IP sur 15 minutes (réponse 429). E-mail et IP conservés uniquement sous forme d'empreinte HMAC-SHA256, purgés après 1 heure. |
+| Récupération de compte | Jeton aléatoire de 32 octets, seul son hachage SHA-256 est stocké, validité de 30 minutes, usage unique, anciens jetons du compte supprimés à chaque nouvelle demande. |
+| Envoi des courriels | API relais d'envoi en production (aucun envoi SMTP direct). Clé dans la variable d'environnement `RELAY_API_KEY`, jamais dans le dépôt. Destinataire limité aux domaines universitaires, lien construit à partir de `APP_URL` (le relais refuse tout lien hors de l'adresse déclarée), délai de 10 secondes, aucune relance. Journal du relais sans adresse, lien ni clé. |
+| Contrôle d'accès | Routage par liste blanche (page, méthode HTTP, public ou privé), aucune inclusion de fichier dérivée de la saisie. L'identifiant du joueur vient toujours de la session, jamais d'un paramètre. |
+| Discussion | Lecture et envoi réservés aux membres du salon, contrôlés côté serveur ; à la lecture, un non-membre reçoit la même réponse qu'un salon inexistant. Message de 1 à 300 caractères (longueur contrôlée par le formulaire, en PHP et par la colonne SQL), caractères de contrôle refusés en PHP. 5 messages au plus par période de 10 secondes et par joueur, sous verrou `SELECT ... FOR UPDATE` du salon. |
+| Moteur C | Exécutables lancés sans shell (`proc_open` avec un tableau d'arguments), liste blanche de 5 programmes, arguments validés, délai maximal de 5 secondes avec arrêt forcé, codes de retour vérifiés, détail technique réservé aux journaux. Image Docker en deux étapes : image finale sans sources ni compilateur. |
+| Secrets et configuration | Variables d'environnement en production, fichier `.env.local` ignoré par Git en local, l'application refuse de démarrer s'il manque une variable obligatoire. PHP de production (`display_errors` et `expose_php` désactivés), Apache sans version ni signature, seul `public/` est exposé. |
+| En-têtes HTTP | CSP, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`. |
+| Données personnelles | Le profil public n'affiche jamais l'adresse e-mail. Erreurs affichées sans trace technique ; les journaux du relais et du moteur n'écrivent ni mot de passe, ni clé, ni adresse, ni lien. |
 
-## Points contrôlés avant livraison
+## Contrôles réalisés
 
-- Aucun `var_dump`, `phpinfo` ni page de démonstration dans le dépôt (`git grep`), dépôt propre (`git status`).
-- Parcours testé sur le site en ligne : création de compte (cas valides et invalides), connexion réussie et refusée, déconnexion, accès direct à une page privée, réinitialisation (lien valide, lien déjà utilisé, adresse inconnue), page 404 sans trace technique.
+- Parcours testé sur le site en ligne : création de compte (cas valides et invalides), connexion réussie et refusée, déconnexion, accès direct à une page privée sans session, réinitialisation par courriel reçu via le relais (lien valide, lien déjà utilisé, adresse inconnue).
+- Salons et discussion testés avec deux comptes : un non-membre ne voit ni la discussion ni les messages, du HTML ou un script saisi s'affiche comme du texte, le sixième message en 10 secondes est refusé, un visiteur non connecté est renvoyé à l'accueil.
+- Scripts de test PHP des services rejoués avant chaque livraison, vérification de la syntaxe de tous les fichiers, aucun `var_dump` ni `phpinfo` dans le code, dépôt sans mot de passe ni clé.
 
-## Limites connues, à traiter pour la SAÉ
+## Limites connues et suite
 
-- Rôle PostgreSQL dédié aux droits minimaux (le rôle actuel est propriétaire de la base).
-- Nom de domaine propre avec SPF, DKIM et DMARC pour les e-mails.
-- Limitation de débit étendue à l'inscription et au reset, IP client fiabilisée derrière le proxy.
-- Expiration des sessions sur inactivité, HSTS, double authentification.
-- Appel des exécutables C sans shell, avec liste blanche, délai maximal et limites de ressources.
+- Base de données : rôle PostgreSQL dédié aux droits minimaux (le rôle actuel est propriétaire de la base), sauvegardes et procédure de migration.
+- Courriels : seuls les comptes en adresse universitaire reçoivent un message ; le temps de réponse de la réinitialisation peut laisser deviner qu'un compte universitaire existe.
+- Limitation de débit : en place pour la connexion et la discussion, à étendre à l'inscription, à la réinitialisation et aux routes interrogées toutes les 2 secondes ; adresse IP du client à fiabiliser derrière le proxy de l'hébergeur.
+- Mots de passe et sessions : politique de mot de passe à renforcer selon les recommandations de la CNIL (types de caractères), expiration sur inactivité, HSTS, double authentification, refus des mots de passe déjà compromis.
+- Discussion et journaux : messages sans purge ni modération, conservés tant que le salon existe ; le gestionnaire d'erreurs général journalise le message brut des exceptions, à filtrer.
 - RGPD : durée de conservation des comptes, suppression de compte, mentions légales.
