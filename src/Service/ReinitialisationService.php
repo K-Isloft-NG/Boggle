@@ -42,6 +42,11 @@ final class ReinitialisationService
             return;
         }
 
+        // Freine les demandes à un courriel toutes les cinq minutes pour un même compte.
+        if ($this->jetons->demandeRecente($utilisateur->id, $maintenant->modify('+25 minutes'))) {
+            return;
+        }
+
         $jeton = bin2hex(random_bytes(32));
         $this->jetons->supprimerPourUtilisateur($utilisateur->id);
         $this->jetons->creer($utilisateur->id, hash('sha256', $jeton), $maintenant->modify(self::DUREE_VALIDITE));

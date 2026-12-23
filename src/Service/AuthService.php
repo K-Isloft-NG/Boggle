@@ -47,6 +47,8 @@ final class AuthService
 
         if (strlen($email) > 254 || filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
             $erreurs['email'] = 'Saisissez une adresse e-mail valide.';
+        } elseif (preg_match(Mailer::MOTIF_ADRESSE_UNIVERSITAIRE, $email) !== 1) {
+            $erreurs['email'] = 'Utilisez votre adresse universitaire (@edu.univ-eiffel.fr ou @univ-eiffel.fr).';
         }
 
         $erreurs += self::validerMotDePasse($motDePasse, $confirmation);
@@ -110,9 +112,14 @@ final class AuthService
 
         if (mb_strlen($motDePasse) < 12) {
             $erreurs['mot_de_passe'] = 'Le mot de passe doit contenir au moins 12 caractères.';
+        } elseif (preg_match('/\p{Ll}/u', $motDePasse) !== 1
+            || preg_match('/\p{Lu}/u', $motDePasse) !== 1
+            || preg_match('/[0-9]/u', $motDePasse) !== 1
+            || preg_match('/[^\p{L}\p{N}]/u', $motDePasse) !== 1) {
+            $erreurs['mot_de_passe'] = 'Le mot de passe doit contenir au moins une minuscule, une majuscule, un chiffre et un caractère spécial.';
         } elseif (strlen($motDePasse) > 72) {
             // bcrypt ignore tout ce qui dépasse 72 octets : on refuse plutôt que de tronquer en silence.
-            $erreurs['mot_de_passe'] = 'Le mot de passe ne doit pas dépasser 72 caractères.';
+            $erreurs['mot_de_passe'] = 'Le mot de passe ne doit pas dépasser 72 octets (72 caractères sans accent).';
         }
 
         if ($motDePasse !== $confirmation) {

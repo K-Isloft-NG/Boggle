@@ -11,7 +11,7 @@ final class View
     /** @param array<string, mixed> $donnees */
     public static function rendre(string $gabarit, array $donnees = [], int $statut = 200): void
     {
-        if (preg_match('/^[a-z_]+$/', $gabarit) !== 1) {
+        if (preg_match('/^[a-z_]+$/D', $gabarit) !== 1) {
             throw new InvalidArgumentException('Nom de gabarit invalide.');
         }
 

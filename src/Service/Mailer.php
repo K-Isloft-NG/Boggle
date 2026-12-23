@@ -8,6 +8,7 @@ use JsonException;
 
 final class Mailer
 {
+    public const MOTIF_ADRESSE_UNIVERSITAIRE = '/^[^@\s]+@(edu\.)?univ-eiffel\.fr$/D';
     private const URL_API = 'https://tfressin.fr/elearning/api/v1/send';
     private readonly Closure $transport;
 
@@ -24,7 +25,7 @@ final class Mailer
             return false;
         }
         $destinataire = strtolower(trim($destinataire));
-        if (preg_match('/^[^@\s]+@(edu\.)?univ-eiffel\.fr$/D', $destinataire) !== 1) {
+        if (preg_match(self::MOTIF_ADRESSE_UNIVERSITAIRE, $destinataire) !== 1) {
             error_log('Relais : destinataire hors domaines autorisés');
             return false;
         }

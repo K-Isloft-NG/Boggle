@@ -10,6 +10,7 @@ RUN make -C /construction/moteur \
 
 # Serveur web sans les sources du moteur ni les outils de compilation
 FROM php:8.3-apache
+ENV LANG=C.UTF-8
 
 # Extension PDO PostgreSQL (Neon)
 RUN apt-get update \

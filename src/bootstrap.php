@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 use Boogle\Core\Config;
+use Boogle\Core\Requete;
 use Boogle\Core\Session;
 
 define('RACINE', dirname(__DIR__));
@@ -33,6 +34,9 @@ header("Content-Security-Policy: default-src 'self'; img-src 'self' data:; form-
 header('X-Content-Type-Options: nosniff');
 header('X-Frame-Options: DENY');
 header('Referrer-Policy: strict-origin-when-cross-origin');
+if (Requete::estHttps()) {
+    header('Strict-Transport-Security: max-age=31536000');
+}
 
 Config::charger(RACINE);
 Config::exiger(['DB_HOST', 'DB_NAME', 'DB_USER', 'DB_PASS', 'SEL_APPLICATIF', 'APP_URL']);

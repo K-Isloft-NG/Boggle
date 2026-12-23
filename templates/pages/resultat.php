@@ -37,7 +37,7 @@ usort($aTrouver, static function (string $a, string $b): int {
     </div>
 
     <?php if (($partie['enregistrement'] ?? null) === 'echec'): ?>
-        <p class="message message--info" role="status">Cette partie n'a pas pu être enregistrée.</p>
+        <p class="message message--info" role="status">Cette partie n’a pas pu être enregistrée.</p>
     <?php endif; ?>
 
     <div class="carte partie-plateau">

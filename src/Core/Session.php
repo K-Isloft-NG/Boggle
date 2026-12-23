@@ -12,14 +12,12 @@ final class Session
             return;
         }
 
-        // Derrière le proxy de Render, PHP reçoit du HTTP : le protocole d'origine est dans X-Forwarded-Proto.
-        $https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
-            || ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https';
+        $https = Requete::estHttps();
 
         ini_set('session.use_strict_mode', '1');
         ini_set('session.use_only_cookies', '1');
 
-        session_name('boogle_session');
+        session_name('boggle_session');
         session_set_cookie_params([
             'lifetime' => 0,
             'path'     => '/',

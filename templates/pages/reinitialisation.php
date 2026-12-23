@@ -24,7 +24,7 @@ use Boogle\Core\Csrf;
 
             <div class="champ">
                 <label for="reinit-mdp">Nouveau mot de passe</label>
-                <p class="aide" id="aide-reinit">12 caractères minimum.</p>
+                <p class="aide" id="aide-reinit">12 caractères minimum, avec au moins une minuscule, une majuscule, un chiffre et un caractère spécial.</p>
                 <input type="password" id="reinit-mdp" name="mot_de_passe" minlength="12" maxlength="72" autocomplete="new-password" required
                        aria-describedby="aide-reinit<?= isset($erreurs['mot_de_passe']) ? ' erreur-reinit-mdp' : '' ?>"
                        <?= isset($erreurs['mot_de_passe']) ? 'aria-invalid="true"' : '' ?>>

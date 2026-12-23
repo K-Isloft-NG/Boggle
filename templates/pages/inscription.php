@@ -36,8 +36,9 @@ $aria = static function (string $champ, string $idErreur, string $aide = '') use
 
         <div class="champ">
             <label for="inscription-email">Adresse e-mail</label>
+            <p class="aide" id="aide-email">Adresse universitaire : @edu.univ-eiffel.fr ou @univ-eiffel.fr.</p>
             <input type="email" id="inscription-email" name="email" maxlength="254" autocomplete="email" required
-                   value="<?= e($ancien['email'] ?? '') ?>"<?= $aria('email', 'erreur-email') ?>>
+                   value="<?= e($ancien['email'] ?? '') ?>"<?= $aria('email', 'erreur-email', 'aide-email') ?>>
             <?php if (isset($erreurs['email'])): ?>
                 <p class="champ-erreur" id="erreur-email"><?= e($erreurs['email']) ?></p>
             <?php endif; ?>
@@ -45,7 +46,7 @@ $aria = static function (string $champ, string $idErreur, string $aide = '') use
 
         <div class="champ">
             <label for="inscription-mdp">Mot de passe</label>
-            <p class="aide" id="aide-mdp">12 caractères minimum. Une phrase facile à retenir convient très bien.</p>
+            <p class="aide" id="aide-mdp">12 caractères minimum, avec au moins une minuscule, une majuscule, un chiffre et un caractère spécial.</p>
             <input type="password" id="inscription-mdp" name="mot_de_passe" minlength="12" maxlength="72" autocomplete="new-password" required
                    <?= $aria('mot_de_passe', 'erreur-mdp', 'aide-mdp') ?>>
             <?php if (isset($erreurs['mot_de_passe'])): ?>

@@ -150,7 +150,7 @@ final class PartieController
     {
         $this->service->abandonner();
         $message = $this->service->abandonNonEnregistre()
-            ? "Partie abandonnée, mais elle n'a pas pu être enregistrée."
+            ? "Partie abandonnée, mais elle n’a pas pu être enregistrée."
             : 'Partie abandonnée.';
         Session::ajouterMessage('info', $message);
         Router::rediriger('parties');

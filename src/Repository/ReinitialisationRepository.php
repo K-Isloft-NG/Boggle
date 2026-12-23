@@ -18,6 +18,21 @@ final class ReinitialisationRepository
     {
     }
 
+    /** La suppression des jetons et les demandes simultanées peuvent contourner cette limite. */
+    public function demandeRecente(int $utilisateurId, DateTimeImmutable $expirationMinimale): bool
+    {
+        $requete = $this->pdo->prepare(
+            'SELECT 1 FROM php_reinitialisations_mdp
+             WHERE utilisateur_id = :utilisateur AND utilise = FALSE AND date_expiration > :expiration LIMIT 1'
+        );
+        $requete->execute([
+            ':utilisateur' => $utilisateurId,
+            ':expiration' => $expirationMinimale->format(self::FORMAT_DATE),
+        ]);
+
+        return $requete->fetchColumn() !== false;
+    }
+
     public function creer(int $utilisateurId, string $jetonHash, DateTimeImmutable $expiration): void
     {
         $requete = $this->pdo->prepare(
